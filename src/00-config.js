@@ -12,7 +12,7 @@ const CFG = {
   battery: { drain: 1 / 13, trickle: 1 / 90, charge: 1 / 2.2 },   // per second
   pizza: { coolTime: 78, hitDamage: 0.018, hitMin: 5 },           // seconds from oven to stone cold
   pay: { base: 900, perMetre: 2.4, heat: 1100, care: 500, streak: 0.15 },
-  drop: { radius: 5.5, height: 7, hold: 2 },
+  drop: { radius: 5.5, height: 8, hold: 2 },
   noFly: { fine: 300, every: 3 },
   camera: { dist: 7.2, height: 1.9, fov: 62, boostFov: 74 }
 };

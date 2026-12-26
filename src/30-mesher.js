@@ -6,7 +6,7 @@ class Mesher {
   at(x, y, z, ry = 0, rx = 0, rz = 0, s = 1) { return this.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(s, s, s))); }
   use(e = 0, k = 0, a = 0, b = 0) { this.mat = [e, k, a, b]; return this; }
   v(p, n, c, u) { const P = new THREE.Vector3(...p).applyMatrix4(this.mtx), N = new THREE.Vector3(...n).transformDirection(this.mtx); this.p.push(P.x, P.y, P.z); this.n.push(N.x, N.y, N.z); this.c.push(...c); this.m.push(...this.mat); this.uv.push(u ? u[0] : 0, u ? u[1] : 0); }
-  tri(a, b, c, col, na, nb, nc, ua, ub, uc) { if (!na) { const x = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).cross(new THREE.Vector3(...c).sub(new THREE.Vector3(...a))).normalize(); na = nb = nc = [x.x, x.y, x.z]; } this.v(a, na, col, ua); this.v(b, nb || na, col, ub); this.v(c, nc || na, col, uc); }
+  tri(a, b, c, col, na, nb, nc, ua, ub, uc) { if (!na) { const x = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).cross(new THREE.Vector3(...c).sub(new THREE.Vector3(...a))).normalize(); na = nb = nc = [x.x, x.y, x.z]; } this.v(a, na, col, ua); this.v(b, nb || na, col, ub); this.v(c, nc || na, col, uc); return this; }
   quad(a, b, c, d, col, uv) { uv = uv || [[0, 0], [1, 0], [1, 1], [0, 1]]; this.tri(a, b, c, col, null, null, null, uv[0], uv[1], uv[2]); this.tri(a, c, d, col, null, null, null, uv[0], uv[2], uv[3]); }
   box(x, y, z, w, h, d, col, taper = 1, taperZ = taper) { // centred on x,z; y is the base
     const a = w / 2, e = d / 2, b = a * taper, f = e * taperZ, B = [[x - a, y, z + e], [x + a, y, z + e], [x + a, y, z - e], [x - a, y, z - e]], T = [[x - b, y + h, z + f], [x + b, y + h, z + f], [x + b, y + h, z - f], [x - b, y + h, z - f]];
@@ -36,6 +36,15 @@ class Mesher {
   }
   lathe(x, z, prof, col, n = 16) { // [[r,y],...]
     for (let l = 0; l + 1 < prof.length; l++) { const [r0, y0] = prof[l], [r1, y1] = prof[l + 1], dl = Math.hypot(r1 - r0, y1 - y0) || 1, nr = (y1 - y0) / dl, ny = -(r1 - r0) / dl; for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), A = [x + r0 * ca, y0, z + r0 * sa], B = [x + r0 * cb, y0, z + r0 * sb], C = [x + r1 * cb, y1, z + r1 * sb], D = [x + r1 * ca, y1, z + r1 * sa], na = [ca * nr, ny, sa * nr], nb = [cb * nr, ny, sb * nr]; this.tri(A, C, B, col, na, nb, nb); this.tri(A, D, C, col, na, na, nb); } } return this;
+  }
+  // smooth-shaded surface over a grid of points; normals point away from `mid`, a point or a function of the grid point
+  skin(g, col, mid, wrap = false) {
+    const R = g.length, C = g[0].length, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], N = g.map((r, i) => r.map((p, j) => { const a = sub(g[Math.min(R - 1, i + 1)][j], g[Math.max(0, i - 1)][j]), b = sub(r[wrap ? (j + 1) % C : Math.min(C - 1, j + 1)], r[wrap ? (j + C - 1) % C : Math.max(0, j - 1)]); let n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; const o = sub(p, typeof mid === 'function' ? mid(p) : mid), l = Math.hypot(...n) || 1, s = (n[0] * o[0] + n[1] * o[1] + n[2] * o[2] < 0 ? -1 : 1) / l; return l < 1e-9 ? [0, 1, 0] : n.map(v => v * s); }));
+    const T = (a, b, c, na, nb, nc) => { const u = sub(b, a), v = sub(c, a), f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...f) < 1e-9) return; f[0] * (na[0] + nb[0] + nc[0]) + f[1] * (na[1] + nb[1] + nc[1]) + f[2] * (na[2] + nb[2] + nc[2]) < 0 ? this.tri(a, c, b, col, na, nc, nb) : this.tri(a, b, c, col, na, nb, nc); };
+    for (let i = 0; i + 1 < R; i++) for (let j = 0; j < (wrap ? C : C - 1); j++) { const k = (j + 1) % C; T(g[i][j], g[i][k], g[i + 1][k], N[i][j], N[i][k], N[i + 1][k]); T(g[i][j], g[i + 1][k], g[i + 1][j], N[i][j], N[i + 1][k], N[i + 1][j]); } return this;
+  }
+  loft(rings, col, n = 10, pw = 2.3) { // [[y, rx, rz, cx, cz],...] stacked rounded sections
+    const e = 2 / pw, f = v => Math.sign(v) * Math.abs(v) ** e; return this.skin(rings.map(([y, rx, rz, cx = 0, cz = 0]) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU; return [cx + f(Math.cos(a)) * rx, y, cz + f(Math.sin(a)) * rz]; })), col, p => { const l = rings.reduce((q, r) => Math.abs(r[0] - p[1]) < Math.abs(q[0] - p[1]) ? r : q); return [l[3] || 0, p[1], l[4] || 0]; }, true);
   }
   // profile in (z,y), extruded along x with an inset on both sides
   extrude(prof, x0, x1, col, inset) { const n = prof.length, L = prof.map(p => [x0 + (inset ? inset(p) : 0), p[1], p[0]]), R = prof.map(p => [x1 - (inset ? inset(p) : 0), p[1], p[0]]); for (let i = 0; i < n; i++) { const j = (i + 1) % n; this.quad(L[i], L[j], R[j], R[i], col); } const tris = THREE.ShapeUtils.triangulateShape(prof.map(p => new THREE.Vector2(p[0], p[1])), []); for (const [a, b, c] of tris) { this.tri(L[a], L[c], L[b], col); this.tri(R[a], R[b], R[c], col); } return this; }
