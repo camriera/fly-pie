@@ -19,6 +19,12 @@ Open **https://camriera.github.io/fly-pie/** on a computer or phone. There is no
 
 Hot, undamaged pizzas pay more, and good deliveries in a row build a streak. Stay out of the red no-fly zones, or you will be fined.
 
+**Quick shift** is a single five-minute run for the best score.
+
+**Campaign** is a string of nights. Customers rate each delivery from one to five slices for how hot, how whole and how punctual it was. Good ratings mean bigger tips and better-paid orders. Between nights you spend the money on six upgrades, and each one changes the drone's looks as well as its handling.
+
+The campaign saves by itself in your browser. The shop screen also has a save code, which moves your progress to another device or brings it back if your browser data is cleared. If you open the downloaded file directly, keep a save code: browsers can forget what a local file has saved.
+
 | | Keyboard and mouse | Touch |
 |---|---|---|
 | Fly | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | Left stick |
@@ -36,6 +42,7 @@ If it runs slowly, pause and lower the graphics setting. The pause menu shows yo
 |---|---|
 | ![Flying down a neon-lit avenue at night](docs/street.jpg) | ![Passing Akane Tower at sunset](docs/bay.jpg) |
 | ![Hovering in the green landing ring on a rooftop](docs/landing.jpg) | ![A crowd waiting at the scramble crossing](docs/people.jpg) |
+| ![The shop between nights, with the upgrade cards and the drone](docs/shop.jpg) | ![The end of a night, with customer reviews](docs/night.jpg) |
 | ![The city map with its legend](docs/map.jpg) | <img src="docs/phone.jpg" width="260" alt="The game on a phone, with two on-screen sticks"> |
 
 ## Build
@@ -46,6 +53,8 @@ You need Node and Python 3.
     pip install fonttools brotli
     python3 build.py          # writes fly-pie.html
     python3 build.py --dev    # writes build/dev.html, which exposes window.FP for debugging
+    npx serve .               # plays it locally with reliable saves
+    node test/campaign.js     # checks the campaign rules and saves
 
 The code in `src/` is joined in filename order and bundled with [three.js](https://threejs.org).
 
@@ -54,4 +63,5 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `00`–`10` | Settings and the city plan |
 | `19`–`36` | Shaders, clothes, and the tools that sculpt geometry |
 | `40`–`70` | Buildings, trees, sky, water, traffic and people |
-| `80`–`95` | Flight, rules, sound, maps and the main loop |
+| `75` | Campaign rules, ratings, upgrades and saves |
+| `80`–`95` | Flight, sound, maps, the shop screen and the main loop |
