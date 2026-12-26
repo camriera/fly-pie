@@ -41,6 +41,7 @@ const mat = (vs, fs, o = {}) => new THREE.ShaderMaterial({ uniforms: Object.assi
 // ---------- the box that builds most of the city ----------
 const BOX_VS = GLSL_COMMON + `
 attribute vec4 aC0,aC1,aY,aCol,aEx; // corners, (y0,y1,type,seed), rgb+var, (base,lit,shop,-)
+invariant gl_Position;
 varying vec3 vW; varying vec2 vUV; flat varying vec3 vN,vT,vCol; flat varying vec4 vDim,vI; flat varying float vVar,vFace;
 uniform float uFade;
 vec2 corner(float i){return i<.5?aC0.xy:i<1.5?aC0.zw:i<2.5?aC1.xy:aC1.zw;}
@@ -53,6 +54,9 @@ void main(){
   else { vN=vec3(0.,f<4.5?1.:-1.,0.); vec2 d=normalize(aC0.zw-aC0.xy+1e-6); vT=vec3(d.x,0.,d.y); float s=(c>.5&&c<2.5)?1.:0.,t=c>1.5?1.:0.; vUV=vec2(s*W,t*D); vDim=vec4(W,D,W,D); }
   vFace=f; vCol=aCol.rgb; vVar=aCol.w; vI=vec4(aY.z,aY.w,aEx.y,aEx.z);
   gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);
+#ifdef PRE
+  if(abs(aY.z-RAILT)<.5)gl_Position=vec4(2.,2.,2.,1.);
+#endif
 }`;
 const BOX_FS = GLSL_FRAG + `
 varying vec2 vUV; flat varying vec3 vN,vT,vCol; flat varying vec4 vDim,vI; flat varying float vVar,vFace;
@@ -222,8 +226,14 @@ void main(){
 #ifdef INST
   m=modelMatrix*instanceMatrix; vI=aI;
   #ifdef PEOPLE
-    float k0=fract(aI.w*13.71),k1=fract(aI.w*29.3),k2=fract(aI.w*53.9); if(aM.w>3.5&&aM.w<7.5){ float on=aM.w<4.5?step(k0,.45):aM.w<5.5?step(k1,.38):aM.w<6.5?step(k2,.2):step(.72,k2); if(on<.5)p=vec3(0.,1.,0.); } p.y*=mix(.90,1.05,fract(aI.w*7.77)); p.xz*=mix(.92,1.1,fract(aI.w*19.1));
-    float ph=aI.w*40.+uTime*aI.z*7.; if(aM.w>.5&&aM.w<2.5){ float s=(aM.w<1.5?1.:-1.); float piv=aM.z; float an=sin(ph)*s*.55*min(aI.z,1.); float cy=p.y-piv; if(p.y<.47){ float b=max(0.,-cos(ph)*s)*.95*min(aI.z,1.),ck=p.y-.47; p.y=.47+ck*cos(b); p.z+=ck*sin(b); cy=p.y-piv; } p.z+=sin(an)*cy; p.y=piv+cy*cos(an); } p.y+=abs(cos(ph))*.03*min(aI.z,1.); if(aM.w>7.5){ float an2=sin(ph)*.45*min(aI.z,1.),cy=p.y-1.34; p.z+=sin(an2)*cy; if(p.y<1.09)p.z+=(1.09-p.y)*.30*min(aI.z,1.); } if(aM.w>2.5&&aM.w<3.5){ float an=2.4+.35*sin(uTime*7.+aI.w*9.); if(aI.y>.5){ float cy=p.y-1.32; p.x+=.0; p.y=1.32+cy*cos(an); p.z+=sin(an)*cy*-.3; p.x+=sin(an)*-cy*.5; } else { float an2=-sin(ph)*.4*min(aI.z,1.); float cy=p.y-1.32; p.z+=sin(an2)*cy; } }
+    // aM.z is a joint weight, aM.w a limb. Joints turn by weighted angles, so cloth bends instead of tearing.
+    float k0=fract(aI.w*13.71),k1=fract(aI.w*29.3),k2=fract(aI.w*53.9),L=floor(aM.w+.5),W=aM.z,mv=min(aI.z,1.),ph=aI.w*40.+uTime*aI.z*7.,phone=step(mv,.01)*step(.62,k1)*step(aI.y,.5);
+    if((L>3.5&&L<7.5)||L>8.5){ float on=L<4.5?step(k0,.45):L<5.5?step(k1,.38):L<6.5?step(k2,.2):L<7.5?step(.72,k2)*(1.-phone):phone; if(on<.5){ p=vec3(0.,1.,0.); W=0.; } } if(L>6.5&&L<7.5||L>8.5)L=3.;
+    #define TURN(A,Y,Z) { float c_=cos(A),s_=sin(A); vec2 q_=p.yz-vec2(Y,Z); p.yz=vec2(Y,Z)+vec2(q_.x*c_-q_.y*s_,q_.x*s_+q_.y*c_); n.yz=vec2(n.y*c_-n.z*s_,n.y*s_+n.z*c_); }
+    if(L>.5&&L<2.5){ float s=L<1.5?1.:-1.; float b=max(0.,-cos(ph)*s)*.95*mv*smoothstep(.56,.40,p.y)*W; TURN(b,.47,.0) float an=sin(ph)*s*.52*mv*W; TURN(an,.88,0.) }
+    else if(L>2.5&&(L<3.5||L>7.5)){ float s=L<3.5?-1.:1.; float up=L<3.5&&aI.y>.5?1.:0.; float el=smoothstep(1.17,1.02,p.y)*W; float hold=L<3.5?phone:0.; TURN(-el*mix(mix(.16+.12*k2,.42,mv),1.75,hold),1.095,-.014) float an=sin(ph)*s*.42*mv*W-hold*.30*W; if(up<.5)TURN(an,1.345,-.01) else { float A=(2.45+.22*sin(uTime*7.+aI.w*9.))*W,c_=cos(A),s_=sin(A); vec2 q_=p.xy-vec2(.178,1.345); p.xy=vec2(.178,1.345)+vec2(q_.x*c_-q_.y*s_,q_.x*s_+q_.y*c_); n.xy=vec2(n.x*c_-n.y*s_,n.x*s_+n.y*c_); } }
+    else { float hd=smoothstep(1.43,1.53,p.y)*((k2-.5)*.9*(1.-mv)+.10*sin(uTime*.45+aI.w*50.)),c_=cos(hd),s_=sin(hd); p.xz=vec2(p.x*c_+p.z*s_,-p.x*s_+p.z*c_); n.xz=vec2(n.x*c_+n.z*s_,-n.x*s_+n.z*c_); if(phone>.5&&p.y>1.40){ float A=.30*smoothstep(1.42,1.54,p.y); TURN(A,1.47,-.01) } }
+    p.y+=abs(cos(ph))*.03*mv; p.y*=mix(.90,1.05,fract(aI.w*7.77)); p.xz*=mix(.93,1.08,fract(aI.w*19.1));
   #endif
 #endif
   vec4 w=m*vec4(p,1.); vW=w.xyz; vN=normalize(mat3(m)*n); gl_Position=projectionMatrix*viewMatrix*w;
@@ -234,12 +244,12 @@ varying vec3 vN,vCol; varying vec4 vM; varying vec2 vUV2; uniform vec2 uSig;
 varying vec4 vI;
 #endif
 void main(){ // aM: emissive, material kind, param, limb id
-  vec3 V=normalize(vW-cameraPosition),N=normalize(vN); if(!gl_FrontFacing)N=-N; vec3 alb=vCol; float k=floor(vM.y+.5); float gl=0.,ro=.4; vec3 em=vec3(0.);
+  vec3 V=normalize(vW-cameraPosition),N=normalize(vN); if(!gl_FrontFacing)N=-N; vec3 alb=vCol; float k=floor(vM.y+.5); float gl=0.,ro=.4,sss=0.; vec3 em=vec3(0.);
 #ifdef INST
   #ifdef TINT
     if(k>8.5&&k<9.5){ alb=vI.x<0.?alb:h33(vec3(floor(vI.x*991.),2.,5.)); alb=mix(vec3(dot(alb,vec3(.33))),alb,.45)*.5; float r=fract(vI.x*7.3); alb=r<.3?vec3(.62,.63,.62):r<.5?vec3(.03,.032,.036):r<.62?vec3(.03,.05,.13):r<.72?vec3(.3,.02,.02):r<.84?vec3(.28,.29,.3):alb; gl=.9; ro=.08; }
     #ifdef PEOPLE
-    if(k>8.5){ float r=fract(vI.x*37.7),r2=fract(vI.x*91.3); alb=k<9.5?(r<.3?vec3(.018,.019,.022):r<.46?vec3(.025,.035,.075):r<.6?vec3(.36,.29,.2):r<.7?vec3(.16,.165,.17):r<.8?vec3(.55,.53,.49):r<.87?vec3(.22,.035,.03):r<.93?vec3(.07,.1,.06):vec3(.42,.22,.05)):(r2<.45?vec3(.02,.021,.026):r2<.75?vec3(.035,.05,.095):r2<.9?vec3(.2,.17,.12):vec3(.1)); if(k>10.5){ float r3=fract(vI.x*61.3); alb=r3<.4?vec3(.03,.03,.035):r3<.6?vec3(.30,.22,.12):r3<.8?vec3(.06,.12,.16):vec3(.45,.10,.05); } if(k>11.5){ float r4=fract(vI.x*17.3); alb=k<12.5?(r4<.62?vec3(.012,.010,.009):r4<.82?vec3(.05,.026,.013):r4<.92?vec3(.16,.09,.04):vec3(.34,.33,.32)):mix(vec3(.62,.42,.30),vec3(.34,.20,.13),fract(vI.x*53.1)*fract(vI.x*11.9)); } gl=k<12.5&&k>11.5?.35:0.; }
+    if(k>8.5){ float r=fract(vI.x*37.7),r2=fract(vI.x*91.3); alb=k<9.5?(r<.3?vec3(.018,.019,.022):r<.46?vec3(.025,.035,.075):r<.6?vec3(.36,.29,.2):r<.7?vec3(.16,.165,.17):r<.8?vec3(.55,.53,.49):r<.87?vec3(.22,.035,.03):r<.93?vec3(.07,.1,.06):vec3(.42,.22,.05)):(r2<.45?vec3(.02,.021,.026):r2<.75?vec3(.035,.05,.095):r2<.9?vec3(.2,.17,.12):vec3(.1)); if(k>10.5){ float r3=fract(vI.x*61.3); alb=r3<.4?vec3(.03,.03,.035):r3<.6?vec3(.30,.22,.12):r3<.8?vec3(.06,.12,.16):vec3(.45,.10,.05); } if(k>11.5){ float r4=fract(vI.x*17.3); alb=k<12.5?(r4<.62?vec3(.012,.010,.009):r4<.82?vec3(.05,.026,.013):r4<.92?vec3(.12,.065,.03):vec3(.20,.195,.19)):mix(vec3(.62,.42,.30),vec3(.34,.20,.13),fract(vI.x*53.1)*fract(vI.x*11.9)); } alb*=vCol*2.; gl=k<12.5&&k>11.5?.16:0.; if(k>8.5&&k<11.5){ float wv=1.-smoothstep(.0015,.006,fwidth(vW.y)+fwidth(vW.x)); alb*=1.+wv*.22*(h21(floor(vec2(vW.x+vW.z,vW.y)*420.))-.5); alb+=.05*alb*pow(1.-abs(dot(V,N)),3.)*6.; } if(k>12.5)sss=1.; }
     #endif
   #endif
 #endif
@@ -253,6 +263,6 @@ void main(){ // aM: emissive, material kind, param, limb id
 #endif
   else if(k==8.){ float c=abs(dot(N,normalize(vec3(V.x,0.,V.z)))); float rib=mix(1.,.62+.38*smoothstep(.0,.25,abs(fract(vW.y*17.)-.5)),1.-smoothstep(.15,.5,fwidth(vW.y)*17.)); em=(vec3(.62,.035,.008)+vec3(.75,.24,.03)*c*c*c)*rib*mix(.35,1.,uLamp)*vM.x; alb=vec3(.3,.02,.01); }
   else if(vM.x>0.&&k!=4.)em+=vCol*vM.x*(k==5.?1.:uLamp);
-  vec3 c=alb*irradiance(vW,N)*step(vM.x,4.)+em; if(gl>0.){ vec3 R=reflect(V,N); float f=.04+.96*pow(1.-max(dot(-V,N),0.),5.); c+=envmap(vW,R,ro)*f*gl; }
+  vec3 c=alb*irradiance(vW,N)*step(vM.x,4.)+em; if(sss>0.)c+=alb*vec3(.17,.07,.045)*irradiance(vW,normalize(N+vec3(0.,.8,0.))); if(gl>0.){ vec3 R=reflect(V,N); float f=.04+.96*pow(1.-max(dot(-V,N),0.),5.); c+=envmap(vW,R,ro)*f*gl; }
   gl_FragColor=vec4(fogged(c,vW),1.);
 }`;
