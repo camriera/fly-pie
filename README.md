@@ -23,6 +23,8 @@ Hot, undamaged pizzas pay more, and good deliveries in a row build a streak. Sta
 
 **Campaign** is a string of nights. Customers rate each delivery from one to five slices for how hot, how whole and how punctual it was. Good ratings mean bigger tips and better-paid orders. Between nights you spend the money on six upgrades, and each one changes the drone's looks as well as its handling.
 
+From the second night a rival, Karasu Pizza, competes for Shiokaze Bay from a barge in the harbour. Its drone sells there all night and comes after you when you carry a Bay order. When its eyes turn red, barrel roll to dodge, then ram it while it is dazed. Deliveries and knockdowns grow your share of the Bay, and at 70% Bay orders pay 25% more. Losing ground only costs money, never upgrades.
+
 The campaign saves by itself in your browser. The shop screen also has a save code, which moves your progress to another device or brings it back if your browser data is cleared. If you open the downloaded file directly, keep a save code: browsers can forget what a local file has saved.
 
 | | Keyboard and mouse | Touch |
@@ -32,6 +34,7 @@ The campaign saves by itself in your browser. The shop screen also has a save co
 | Climb, descend | <kbd>Space</kbd>, <kbd>Shift</kbd> | Right stick, up and down |
 | Look around | Mouse | Drag the view |
 | Boost (uses battery) | <kbd>E</kbd> | Boost button |
+| Barrel roll (uses battery) | <kbd>Q</kbd> or right click | Roll button |
 | Map, pause | <kbd>M</kbd>, <kbd>P</kbd> | Buttons at the top |
 
 If it runs slowly, pause and lower the graphics setting. The pause menu shows your frame rate.
@@ -43,6 +46,7 @@ If it runs slowly, pause and lower the graphics setting. The pause menu shows yo
 | ![Flying down a neon-lit avenue at night](docs/street.jpg) | ![Passing Akane Tower at sunset](docs/bay.jpg) |
 | ![Hovering in the green landing ring on a rooftop](docs/landing.jpg) | ![A crowd waiting at the scramble crossing](docs/people.jpg) |
 | ![The shop between nights, with the upgrade cards and the drone](docs/shop.jpg) | ![The end of a night, with customer reviews](docs/night.jpg) |
+| ![The rival drone about to charge](docs/rival.jpg) | ![The Karasu Pizza barge at dusk](docs/barge.jpg) |
 | ![The city map with its legend](docs/map.jpg) | <img src="docs/phone.jpg" width="260" alt="The game on a phone, with two on-screen sticks"> |
 
 ## Build
@@ -63,5 +67,7 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `00`–`10` | Settings and the city plan |
 | `19`–`36` | Shaders, clothes, and the tools that sculpt geometry |
 | `40`–`70` | Buildings, trees, sky, water, traffic and people |
-| `75` | Campaign rules, ratings, upgrades and saves |
+| `67` | Karasu Pizza's barge and drone |
+| `75` | Campaign rules, ratings, upgrades, turf and saves |
+| `78` | How the rival drone flies, chases and attacks |
 | `80`–`95` | Flight, sound, maps, the shop screen and the main loop |
