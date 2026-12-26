@@ -228,16 +228,52 @@ void main(){
   #ifdef PEOPLE
     // aM.z is a joint weight, aM.w a limb. Joints turn by weighted angles, so cloth bends instead of tearing.
     float k0=fract(aI.w*13.71),k1=fract(aI.w*29.3),k2=fract(aI.w*53.9),L=floor(aM.w+.5),W=aM.z,mv=min(aI.z,1.),ph=aI.w*40.+uTime*aI.z*7.,phone=step(mv,.01)*step(.62,k1)*step(aI.y,.5);
-    if((L>3.5&&L<7.5)||L>8.5){ float on=L<4.5?step(k0,.45):L<5.5?step(k1,.38):L<6.5?step(k2,.2):L<7.5?step(.72,k2)*(1.-phone):phone; if(on<.5){ p=vec3(0.,1.,0.); W=0.; } } if(L>6.5&&L<7.5||L>8.5)L=3.;
+    #define H(K) fract(aI.w*K)
+    float kid=step(H(43.1),.07),fem=step(.5,H(71.3)),old=(1.-kid)*step(.89,fract(aI.x*17.3)),man=(1.-fem)*(1.-kid),fat=(H(61.7)*2.-1.),hat=step(H(97.1),.15),lng=(1.-hat)*step(k0,mix(.05,.62,fem)),bald=man*step(H(31.7),mix(.08,.6,old)),beard=man*step(H(83.9),.2);
+    fat=mix(mix(fat,fat*abs(fat),.35),fat*.4,kid);
+    if((L>3.5&&L<7.5)||L>8.5&&L<12.5||L>13.5){ float on=L<4.5?lng:L<5.5?step(k1,.38)*(1.-kid):L<6.5?step(k2,mix(.2,.6,kid)):L<7.5?step(.72,k2)*(1.-phone)*(1.-kid):L<9.5?phone:L<10.5?fem*(1.-lng)*(1.-hat)*step(H(29.9),.6):L<11.5?step(H(37.3),mix(.24,.6,old)):L<12.5?hat:hat*step(.4,H(19.7)); if(on<.5){ p=vec3(0.,1.,0.); W=0.; } }
+    { // build: everything here is a smooth function of position, so clothes, straps and arms move with the body
+      float ax=abs(p.x),adult=1.-kid,torso=1.-(L>2.5&&L<3.5||L>6.5&&L<9.5?W:0.),low=smoothstep(.08,.5,p.y)*smoothstep(1.47,1.38,p.y);
+      float sx=1.+low*(fat*(.125+.12*exp(-pow((p.y-1.)/.17,2.)))+smoothstep(1.10,1.32,p.y)*mix(-.055,.075+.11*(H(47.9)-.5),man)*mix(1.,.4,kid)-fem*adult*.085*exp(-pow((p.y-1.08)/.10,2.))+fem*adult*.05*exp(-pow((p.y-.86)/.13,2.)));
+      float belly=max(fat,0.)*adult*.150+old*.015,by=(p.y-.985)/.17,bu=fem*adult*.020,cy=(p.y-1.225)/.06,fr=smoothstep(.02,.11,p.z)*torso*step(p.y,1.45);
+      float bz=belly*exp(-by*by),cz=bu*exp(-cy*cy)*smoothstep(.17,.09,ax); p.x*=sx; n.x/=sx; p.z*=1.+low*fat*.19; p.z+=fr*(bz+cz); n.y+=n.z*fr*(bz*2.*by/.17+cz*2.*cy/.06)*.8; n=normalize(n);
+      p.x*=1.+smoothstep(1.38,1.42,p.y)*smoothstep(1.52,1.47,p.y)*(fat*.10+mix(-.07,.07,man)); 
+      if(p.y>1.44&&(L<.5||L==4.||L>9.5)||L==4.){ // head and face
+        float f1=H(101.3)*2.-1.,f2=H(113.9)*2.-1.,f3=H(127.1)*2.-1.,f4=H(139.7)*2.-1.,f5=H(149.3)*2.-1.,f6=H(163.3)*2.-1.,f7=H(89.3)*2.-1.; ax=abs(p.x); float sg=sign(p.x),hy=p.y,k=vM.y,face=smoothstep(.02,.07,p.z);
+        float up=smoothstep(1.44,1.50,hy),jaw=smoothstep(1.595,1.52,hy)*up;
+        if(L>12.5&&L<13.5){ vec3 c=vec3(0.,1.64,-.012); p=c+(p-c)*(1.+.045*f7*smoothstep(1.62,1.70,hy)-.07*hat*smoothstep(1.655,1.685,hy)-bald*.25*smoothstep(1.625,1.655,hy+max(p.z,0.)*.5)); }
+        if(L==4.&&hy<1.55)p.y=1.55-(1.55-hy)*mix(.34,1.08,H(41.3));
+        if(k>12.5||(k>11.5&&L<.5)||k<.5){ // features, on skin, eyes, brows and glasses
+          float e=length(vec2(ax-.031,hy-1.6)),eye=smoothstep(.034,.014,e)*face; p.y+=(hy-1.6)*eye*(f6*.24-old*.18+kid*.22); p.x+=sg*eye*((ax-.031)*(.10*f2+kid*.12)); p.y+=eye*(ax-.031)*(f7*.22-old*.12);
+          p.x+=sg*f5*.0032*smoothstep(.040,.010,abs(hy-1.608))*face*smoothstep(.004,.02,ax);
+          float nb=smoothstep(.030,.004,ax)*smoothstep(.082,.096,p.z)*smoothstep(1.545,1.565,hy)*smoothstep(1.622,1.59,hy); p.z+=nb*(f2*.0085+man*.003-kid*.007); p.y+=nb*(f3*.0055+kid*.004-old*.003); p.x*=1.+nb*(f4*.34+man*.10-fem*.08);
+          float mo=smoothstep(.022,.006,abs(hy-1.534))*smoothstep(.055,.03,ax)*face; p.x*=1.+mo*(f3*.16-kid*.10); p.y+=mo*((hy-1.534)*(f5*.45+fem*.25-man*.15-old*.25)+f1*.003+ax*ax*f6*2.2);
+          p.z+=smoothstep(1.522,1.502,hy)*up*face*(f4*.007+man*.004-kid*.004); p.z+=man*.0035*smoothstep(.012,.0,abs(hy-1.626))*face; p.y-=man*.002*smoothstep(.010,.0,abs(hy-1.6245))*face*step(11.5,k)*step(k,12.5);
+          float ch=smoothstep(.040,.010,length(vec2(ax-.045,hy-1.556)))*face; p.x+=sg*ch*(.0055*f6+.008*max(fat,0.)+.006*kid-old*.004); p.z+=ch*(.003*fat+.004*kid-old*.004); p.z+=smoothstep(.028,.006,abs(hy-1.488))*face*max(fat,0.)*.016;
+        }
+        float wide=jaw*(f1*.085+mix(-.055,.055,man)+fat*.07-old*.02)+up*f4*.022; p.x*=1.+wide*(k>11.5&&k<12.5?.5:1.); p.y-=jaw*(f7*.0085+man*.004-kid*.010);
+        if(k>12.5){ // painted and slightly raised: beard, stubble, age lines
+          float bd=max(smoothstep(1.552,1.538,hy)*smoothstep(.0,.03,p.z+.012)*smoothstep(1.468,1.482,hy),smoothstep(.052,.062,ax)*smoothstep(1.634,1.618,hy)*smoothstep(-.004,.012,p.z)*smoothstep(1.468,1.482,hy)); bd=max(bd,smoothstep(.034,.026,ax)*smoothstep(1.561,1.555,hy)*smoothstep(1.541,1.546,hy)*face); float lp=smoothstep(.027,.020,ax)*smoothstep(.0125,.0085,abs(hy-1.534))*face; bd*=1.-lp;
+          if(beard>.5){ vM.y=mix(13.,12.,clamp(bd*1.05,0.,1.)); p+=n*bd*.0055; } else vCol*=1.-man*bd*.30*step(H(23.9),.55); vCol=mix(vCol,vec3(.48,.40,.37),lp*(1.-fem)*.75);
+          vCol*=1.-old*.22*max(smoothstep(.007,.002,abs(ax-.026-(1.565-hy)*.45))*smoothstep(1.53,1.54,hy)*smoothstep(1.572,1.56,hy),smoothstep(.0045,.0015,abs(fract(hy*62.)-.5)/62.)*smoothstep(1.636,1.642,hy)*.7)*face;
+        }
+      }
+    }
+    if(L>6.5&&L<7.5||L>8.5&&L<9.5)L=3.; if(L>9.5)L=0.;
     #define TURN(A,Y,Z) { float c_=cos(A),s_=sin(A); vec2 q_=p.yz-vec2(Y,Z); p.yz=vec2(Y,Z)+vec2(q_.x*c_-q_.y*s_,q_.x*s_+q_.y*c_); n.yz=vec2(n.y*c_-n.z*s_,n.y*s_+n.z*c_); }
     if(L>.5&&L<2.5){ float s=L<1.5?1.:-1.; float b=max(0.,-cos(ph)*s)*.95*mv*smoothstep(.56,.40,p.y)*W; TURN(b,.47,.0) float an=sin(ph)*s*.52*mv*W; TURN(an,.88,0.) }
     else if(L>2.5&&(L<3.5||L>7.5)){ float s=L<3.5?-1.:1.; float up=L<3.5&&aI.y>.5?1.:0.; float el=smoothstep(1.17,1.02,p.y)*W; float hold=L<3.5?phone:0.; TURN(-el*mix(mix(.16+.12*k2,.42,mv),1.75,hold),1.095,-.014) float an=sin(ph)*s*.42*mv*W-hold*.30*W; if(up<.5)TURN(an,1.345,-.01) else { float A=(2.45+.22*sin(uTime*7.+aI.w*9.))*W,c_=cos(A),s_=sin(A); vec2 q_=p.xy-vec2(.178,1.345); p.xy=vec2(.178,1.345)+vec2(q_.x*c_-q_.y*s_,q_.x*s_+q_.y*c_); n.xy=vec2(n.x*c_-n.y*s_,n.x*s_+n.y*c_); } }
     else { float hd=smoothstep(1.43,1.53,p.y)*((k2-.5)*.9*(1.-mv)+.10*sin(uTime*.45+aI.w*50.)),c_=cos(hd),s_=sin(hd); p.xz=vec2(p.x*c_+p.z*s_,-p.x*s_+p.z*c_); n.xz=vec2(n.x*c_+n.z*s_,-n.x*s_+n.z*c_); if(phone>.5&&p.y>1.40){ float A=.30*smoothstep(1.42,1.54,p.y); TURN(A,1.47,-.01) } }
-    p.y+=abs(cos(ph))*.03*mv; p.y*=mix(.90,1.05,fract(aI.w*7.77)); p.xz*=mix(.93,1.08,fract(aI.w*19.1));
+    p.y+=abs(cos(ph))*.03*mv; { float s=mix(mix(.955,1.055,H(7.77))*mix(.945,1.01,man),mix(.68,.84,H(7.77)),kid),hh=smoothstep(1.43,1.50,p.y); p.z+=old*.075*pow(smoothstep(.95,1.55,p.y),2.); // older people stoop
+      p.y=(p.y-smoothstep(.0,.88,p.y)*.88*.045*(H(59.3)*2.-1.)); vec2 hc=vec2(1.47-.0,-.01); if(L<.5||L==4.){ float hs=mix(1.,1.16,kid)*mix(1.02,.975,fem*(1.-kid)); p.y=mix(p.y,hc.x+(p.y-hc.x)*hs,hh); p.x*=mix(1.,hs,hh); p.z=mix(p.z,hc.y+(p.z-hc.y)*hs,hh); } p*=s; p.xz*=mix(1.,1.06,kid); }
   #endif
 #endif
   vec4 w=m*vec4(p,1.); vW=w.xyz; vN=normalize(mat3(m)*n); gl_Position=projectionMatrix*viewMatrix*w;
 }`;
+// Who someone is, worked out from their two seeds. JS and GLSL share these numbers: traits() below picks seeds for named customers.
+const TRAIT = { fem: 71.3, kid: 43.1, fat: 61.7, bald: 31.7, beard: 83.9, hat: 97.1, glasses: 37.3, grey: 17.3, long: 13.71 };
+function traits(x, w) { const f = k => (w * TRAIT[k]) % 1, kid = f('kid') < .07, fem = f('fem') > .5, grey = !kid && (x * TRAIT.grey) % 1 > .89, man = !fem && !kid, hat = f('hat') < .15; return { kid, fem, grey, hat, fat: f('fat') * 2 - 1, bald: man && f('bald') < (grey ? .6 : .08), beard: man && f('beard') < .2, glasses: f('glasses') < (grey ? .6 : .24), long: !hat && f('long') < (fem ? .62 : .05) }; }
+function castPerson(want, rnd) { for (let i = 0; i < 40000; i++) { const x = rnd(), w = rnd(), t = traits(x, w); if (Object.entries(want).every(([k, v]) => k === 'fat' ? t.fat > v[0] && t.fat < v[1] : t[k] === v)) return [x, w]; } return [rnd(), rnd()]; }
 const SOLID_FS = GLSL_FRAG + `
 varying vec3 vN,vCol; varying vec4 vM; varying vec2 vUV2; uniform vec2 uSig;
 #ifdef INST
@@ -249,7 +285,7 @@ void main(){ // aM: emissive, material kind, param, limb id
   #ifdef TINT
     if(k>8.5&&k<9.5){ alb=vI.x<0.?alb:h33(vec3(floor(vI.x*991.),2.,5.)); alb=mix(vec3(dot(alb,vec3(.33))),alb,.45)*.5; float r=fract(vI.x*7.3); alb=r<.3?vec3(.62,.63,.62):r<.5?vec3(.03,.032,.036):r<.62?vec3(.03,.05,.13):r<.72?vec3(.3,.02,.02):r<.84?vec3(.28,.29,.3):alb; gl=.9; ro=.08; }
     #ifdef PEOPLE
-    if(k>8.5){ float r=fract(vI.x*37.7),r2=fract(vI.x*91.3); alb=k<9.5?(r<.3?vec3(.018,.019,.022):r<.46?vec3(.025,.035,.075):r<.6?vec3(.36,.29,.2):r<.7?vec3(.16,.165,.17):r<.8?vec3(.55,.53,.49):r<.87?vec3(.22,.035,.03):r<.93?vec3(.07,.1,.06):vec3(.42,.22,.05)):(r2<.45?vec3(.02,.021,.026):r2<.75?vec3(.035,.05,.095):r2<.9?vec3(.2,.17,.12):vec3(.1)); if(k>10.5){ float r3=fract(vI.x*61.3); alb=r3<.4?vec3(.03,.03,.035):r3<.6?vec3(.30,.22,.12):r3<.8?vec3(.06,.12,.16):vec3(.45,.10,.05); } if(k>11.5){ float r4=fract(vI.x*17.3); alb=k<12.5?(r4<.62?vec3(.012,.010,.009):r4<.82?vec3(.05,.026,.013):r4<.92?vec3(.12,.065,.03):vec3(.20,.195,.19)):mix(vec3(.62,.42,.30),vec3(.34,.20,.13),fract(vI.x*53.1)*fract(vI.x*11.9)); } alb*=vCol*2.; gl=k<12.5&&k>11.5?.16:0.; if(k>8.5&&k<11.5){ float wv=1.-smoothstep(.0015,.006,fwidth(vW.y)+fwidth(vW.x)); alb*=1.+wv*.22*(h21(floor(vec2(vW.x+vW.z,vW.y)*420.))-.5); alb+=.05*alb*pow(1.-abs(dot(V,N)),3.)*6.; } if(k>12.5)sss=1.; }
+    if(k>8.5){ float r=fract(vI.x*37.7),r2=fract(vI.x*91.3); alb=k<9.5?(r<.3?vec3(.018,.019,.022):r<.46?vec3(.025,.035,.075):r<.6?vec3(.36,.29,.2):r<.7?vec3(.16,.165,.17):r<.8?vec3(.55,.53,.49):r<.87?vec3(.22,.035,.03):r<.93?vec3(.07,.1,.06):vec3(.42,.22,.05)):(r2<.45?vec3(.02,.021,.026):r2<.75?vec3(.035,.05,.095):r2<.9?vec3(.2,.17,.12):vec3(.1)); if(k>10.5){ float r3=fract(vI.x*61.3); alb=r3<.4?vec3(.03,.03,.035):r3<.6?vec3(.30,.22,.12):r3<.8?vec3(.06,.12,.16):vec3(.45,.10,.05); } if(k>11.5){ float r4=fract(vI.x*17.3); if(fract(vI.w*43.1)<.07)r4*=.6; alb=k<12.5?(r4<.60?vec3(.012,.010,.009):r4<.82?vec3(.05,.026,.013):r4<.89?vec3(.12,.065,.03):vec3(.20,.195,.19)):mix(vec3(.62,.42,.30),vec3(.34,.20,.13),fract(vI.x*53.1)*fract(vI.x*11.9)); } alb*=vCol*2.; gl=k<12.5&&k>11.5?.16:0.; if(k>8.5&&k<11.5){ float wv=1.-smoothstep(.0015,.006,fwidth(vW.y)+fwidth(vW.x)); alb*=1.+wv*.22*(h21(floor(vec2(vW.x+vW.z,vW.y)*420.))-.5); alb+=.05*alb*pow(1.-abs(dot(V,N)),3.)*6.; } if(k>12.5)sss=1.; }
     #endif
   #endif
 #endif
