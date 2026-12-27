@@ -30,7 +30,7 @@ const JOBS = {
   rush: { from: 2, name: 'Rush order', tag: 'Rush', tip: 'On time pays 70% extra. Late pays 40% less', pay: 1.7, late: .6 },
   stack: { from: 3, name: 'Party stack', tag: 'Party', tip: 'Five boxes. You are heavy, so brake early', pay: 1.5, weight: .72, frail: 1.7, boxes: 4 },
   double: { from: 4, name: 'Double drop', tag: 'Double', tip: 'Two customers. Fly to either one first', pay: 1, boxes: 1 },
-  boat: { from: 5, name: 'Party boat', tag: 'Boat', tip: 'It keeps moving. Match its speed to deliver', pay: 1.4 }
+  boat: { from: 5, name: 'Party boat', tag: 'Boat', tip: 'It keeps moving. Hover low over the deck', pay: 1.4 }
 };
 class OrderBook {
   constructor(C, seen) {
