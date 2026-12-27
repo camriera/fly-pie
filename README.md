@@ -35,7 +35,9 @@ The campaign saves by itself in your browser. The shop screen also has a save co
 | Look around | Mouse | Drag the view |
 | Boost (uses battery) | <kbd>E</kbd> | Boost button |
 | Barrel roll (uses battery) | <kbd>Q</kbd> or right click | Roll button |
-| Map, pause | <kbd>M</kbd>, <kbd>P</kbd> | Buttons at the top |
+| Map, pause | <kbd>M</kbd>, <kbd>P</kbd> | Tap the small map, pause button at the top |
+
+On a phone, the ring around Boost is your battery and the ring around the pizza is its heat.
 
 If it runs slowly, pause and lower the graphics setting. The pause menu shows your frame rate.
 
