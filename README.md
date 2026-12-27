@@ -36,7 +36,7 @@ Hot, undamaged pizzas pay more, and good deliveries in a row build a streak. Sta
 
 From the second night a rival, Karasu Pizza, moves into Shiokaze Bay, and from the third it wants the whole city. Each of the four districts has a share bar. At 70% a district is yours and its orders pay 25% more. At 30% it is a rival's and they pay 15% less. Losing ground only costs money, never upgrades.
 
-More crews arrive later. One of the three works each night, and each fights its own way:
+More crews arrive later. One of the three works each night, and each fights its own way. The first time you meet a crew, a short scene shows it taking off (any key or a tap skips it):
 
 | Crew | Arrives | Home | What it does | How to beat it |
 |---|---|---|---|---|
@@ -116,6 +116,7 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `71` | The party boat |
 | `72` | Who orders what, from where, and the special orders |
 | `74` | Who the rival crews are, and which one works tonight |
+| `93` | The short take-off scene that introduces each crew |
 | `75` | Campaign rules, ratings, upgrades, turf and saves |
 | `76`, `79` | The family's story and its gunship |
 | `78` | How the rival drone flies, chases, attacks and raids |
