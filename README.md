@@ -32,19 +32,27 @@ Hot, undamaged pizzas pay more, and good deliveries in a row build a streak. Sta
 
 **Campaign** is a string of nights. Special orders arrive one kind at a time, from the second night. Customers rate each delivery from one to five slices for how hot, how whole and how punctual it was. Good ratings mean bigger tips and better-paid orders, and up to six good deliveries in a row raise the pay further. These bonuses add up, and a perfect night pays almost double the menu price. Between nights you spend the money on seven upgrades, and each one changes the drone's looks as well as its handling.
 
-From the second night a rival, Karasu Pizza, moves into Shiokaze Bay, and from the third it wants the whole city. Each of the four districts has a share bar. At 70% a district is yours and its orders pay 25% more. At 30% it is Karasu's and they pay 15% less. Losing ground only costs money, never upgrades.
+From the second night a rival, Karasu Pizza, moves into Shiokaze Bay, and from the third it wants the whole city. Each of the four districts has a share bar. At 70% a district is yours and its orders pay 25% more. At 30% it is a rival's and they pay 15% less. Losing ground only costs money, never upgrades.
 
-The more of the city you hold, the angrier Karasu gets, from relaxed to furious. It strikes sooner, dodges more nets, bluffs (yellow eyes are a bluff, red eyes are real), sends a second drone to guard its raids, and may strike twice in a row. It also remembers how you beat it: rely on nets and it dodges more of them, rely on rolls and it bluffs more. It calms down when you lose ground. The shop tells you its mood before each night.
+More crews arrive later. One of the three works each night, and each fights its own way:
+
+| Crew | Arrives | Home | What it does | How to beat it |
+|---|---|---|---|---|
+| Karasu Pizza | Night 2 | Shiokaze Bay | Rams you | Roll when its eyes turn red |
+| Tanuki Pizza | Night 4 | Nezu Hills | Steals the pizza off your drone | Roll on red, or chase it down within 24 seconds |
+| Denki Pizza | Night 7 | Kasumi Core | Drains your battery with a beam | Roll on red, or boost away for a second |
+
+The more of the city you hold, the angrier your rivals get, from relaxed to furious. They strike sooner, dodge more nets, bluff (yellow eyes are a bluff, red eyes are real), send a second drone to guard their raids, and may strike twice in a row. They also remember how you beat them: rely on nets and they dodge more, rely on rolls and they bluff more. They calm down when you lose ground. The shop tells you who is flying, and their mood, before each night.
 
 - **Push a district.** Before each night, pick one on the turf map. You get more orders there, and good deliveries count double.
-- **Watch for Karasu.** The map shows where it is working tonight. Carry an order there and its drone comes after you. When its eyes turn red, barrel roll to dodge, then ram it while it is dazed.
-- **Stop the raids.** During the night it attacks another district, marked by a violet beam. Break off and stop it, or finish your delivery and lose some ground.
-- **Buy the net launcher.** Get close, face Karasu and fire. Long shots are easier for it to dodge. A net is safer than a ram, but pays half.
+- **Watch for the rival.** The map shows who is working where tonight. Carry an order there and its drone comes after you. When its eyes turn red, barrel roll to dodge, then ram it while it is dazed.
+- **Stop the raids.** During the night the rival attacks another district, marked by a beam in its colour. Break off and stop it, or finish your delivery and lose some ground.
+- **Buy the net launcher.** Get close, face the rival and fire. Long shots are easier for it to dodge. A net is safer than a ram, but pays half.
 
 **The Shirasagi family** calls on night 6, and that is the start of the campaign's story. Mr. Tatsumi wants a favour. You can do it or refuse, and both roads lead to an ending. After it you can keep flying for as long as you like.
 
 - **Packages** show up on radar above 34 m, so fly low between the buildings. Each time you are spotted costs ¥3,000.
-- **The gunship** fires homing missiles. Roll just before one lands, or put a building in the way. Dodge two volleys and it overheats, shown by a yellow ring: ram it, roll into it or net it.
+- **The gunship** fires homing missiles. Roll just before each one lands, or put a building in the way. Dodge two volleys and it overheats, shown by a yellow ring: ram it, roll into it or net it.
 - **Rockets** come later in the story, and fire with the same button as nets. They reach further, and shut the gunship down early.
 - Losing costs you pizza and time, never progress. An unfinished job comes back the next night.
 
@@ -57,7 +65,7 @@ The campaign saves by itself in your browser. The shop screen also has a save co
 | Climb, descend | <kbd>Space</kbd>, <kbd>Shift</kbd> | Right stick, up and down |
 | Look around | Mouse | Drag the view |
 | Boost (uses battery) | <kbd>E</kbd> | Boost button |
-| Barrel roll (uses battery) | <kbd>Q</kbd> or right click | Roll button |
+| Barrel roll (uses a little battery, works even when it is empty) | <kbd>Q</kbd> or right click | Roll button |
 | Fire a net or rocket (once you have them) | <kbd>F</kbd> or left click | Net button |
 | Map, pause | <kbd>M</kbd>, <kbd>P</kbd> | Tap the small map, pause button at the top |
 
@@ -75,6 +83,7 @@ If it runs slowly, pause and lower the graphics setting. The pause menu shows yo
 | ![Hovering in the green landing ring on a rooftop](docs/landing.jpg) | ![A crowd waiting at the scramble crossing](docs/people.jpg) |
 | ![The shop between nights, with the upgrade cards and the drone](docs/shop.jpg) | ![The end of a night, with customer reviews](docs/night.jpg) |
 | ![The rival drone about to charge](docs/rival.jpg) | ![The Karasu Pizza barge at dusk](docs/barge.jpg) |
+| ![Tanuki Pizza's drone on its rooftop in Nezu Hills](docs/tanuki.jpg) | ![Denki Pizza's drone on a tower in Kasumi Core](docs/denki.jpg) |
 | ![Choosing a district to push on the turf map](docs/turf.jpg) | ![A violet beam marks a raid on Kasumi Core](docs/raid.jpg) |
 | ![Lowering a box onto the moving party boat](docs/boat.jpg) | ![The picture you get when you share a shift](docs/card.jpg) |
 | ![The family's gunship overheating, ringed in yellow](docs/gunship.jpg) | ![Mr. Tatsumi makes an offer](docs/family.jpg) |
@@ -101,8 +110,10 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `19`–`36` | Shaders, clothes, and the tools that sculpt geometry |
 | `40`–`70` | Buildings, trees, sky, water, traffic and people |
 | `67` | Karasu Pizza's barge and drone |
+| `68` | Tanuki's and Denki's drones and rooftop bases |
 | `71` | The party boat |
 | `72` | Who orders what, from where, and the special orders |
+| `74` | Who the rival crews are, and which one works tonight |
 | `75` | Campaign rules, ratings, upgrades, turf and saves |
 | `76`, `79` | The family's story and its gunship |
 | `78` | How the rival drone flies, chases, attacks and raids |

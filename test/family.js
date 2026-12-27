@@ -1,6 +1,6 @@
 // The Shirasagi story, without a browser: node test/family.js
 const fs = require('fs'), A = require('assert'), R = require('path').join(__dirname, '../src/'), src = f => fs.readFileSync(R + f, 'utf8');
-const M = new Function(['00-config.js', '72-orders.js', '75-campaign.js', '76-family.js'].map(src).join('\n') + ';return {Campaign,OrderBook,FAM,famFresh,famClean,famFee,famRockets,famTask,famWin,famScene,famBrief}')();
+const M = new Function(['00-config.js', '72-orders.js', '74-crews.js', '75-campaign.js', '76-family.js'].map(src).join('\n') + ';return {Campaign,OrderBook,FAM,famFresh,famClean,famFee,famRockets,famTask,famWin,famScene,famBrief}')();
 let n = 0, all = 0; const t = (name, f) => { all++; try { f(); n++; } catch (e) { console.log('FAIL', name, e.message); process.exitCode = 1; } };
 const box = () => { const m = {}; return { getItem: k => m[k] ?? null, setItem(k, v) { m[k] = v; }, removeItem(k) { delete m[k]; } }; }, save = (night, money = 0) => { const c = new M.Campaign(box()); c.begin(); c.s.night = night; c.s.money = money; return c; };
 // play to the end, picking options by name
