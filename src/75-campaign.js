@@ -60,8 +60,9 @@ const MOODS = [
 const karasuMood = (night, turf) => { const a = FRONTS.reduce((s, k) => s + turf[k], 0) / FRONTS.length; return clamp(a >= 80 ? 4 : a >= 70 ? 3 : a >= 60 ? 2 : a >= 50 ? 1 : 0, 0, Math.max(0, night - 3)); };
 const habitLean = h => (h.net - h.ram) / (h.net + h.ram + 2); // 1 if you always net it, -1 if you always ram it
 function karasuPlan(night, turf) {
-  if (night < TURF.open) return { where: 'bay', raids: 0, mood: 0 }; const r = makeRng(night * 7919 + 13), w = FRONTS.map(k => 15 + turf[k]); r(); let x = r() * w.reduce((a, b) => a + b), i = 0; while (i < 3 && (x -= w[i]) > 0) i++; // it likes the places you are doing well
-  return { where: FRONTS[i], raids: Math.min(3, (night < 5 ? 1 : 2) + (FRONTS.every(k => turf[k] >= TURF.hold) ? 1 : 0)), mood: karasuMood(night, turf) };
+  if (night < TURF.open) return { where: 'bay', raids: 0, mood: 0, crew: 'karasu' }; const r = makeRng(night * 7919 + 13), w = FRONTS.map(k => 15 + turf[k]); r(); let x = r() * w.reduce((a, b) => a + b), i = 0; while (i < 3 && (x -= w[i]) > 0) i++; // it likes the places you are doing well
+  const debut = newCrew(night), where = debut ? CREWS[debut].home : FRONTS[i];
+  return { where, crew: crewFor(where, night), raids: Math.min(3, (night < 5 ? 1 : 2) + (FRONTS.every(k => turf[k] >= TURF.hold) ? 1 : 0)), mood: karasuMood(night, turf) };
 }
 const HELPS = { cold: 'hot', squashed: 'frame', late: 'motors' };
 const review = (who, r, pick = Math.random()) => { if (r.s === 5) return RAVE[who] || 'Hot, whole and on time.'; const [k, n] = r.off[0], l = GRIPE[k][n > 1 ? 1 : 0]; return l[Math.floor(pick * l.length) % l.length]; };
