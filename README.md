@@ -52,7 +52,7 @@ The more of the city you hold, the angrier your rivals get, from relaxed to furi
 **The Shirasagi family** calls on night 6, and that is the start of the campaign's story. Mr. Tatsumi wants a favour. You can do it or refuse, and both roads lead to an ending. After it you can keep flying for as long as you like.
 
 - **Packages** show up on radar above 34 m, so fly low between the buildings. Each time you are spotted costs ¥3,000.
-- **The gunship** fires homing missiles. Roll just before one lands, or put a building in the way. Dodge two volleys and it overheats, shown by a yellow ring: ram it, roll into it or net it.
+- **The gunship** fires homing missiles. Roll just before each one lands, or put a building in the way. Dodge two volleys and it overheats, shown by a yellow ring: ram it, roll into it or net it.
 - **Rockets** come later in the story, and fire with the same button as nets. They reach further, and shut the gunship down early.
 - Losing costs you pizza and time, never progress. An unfinished job comes back the next night.
 
@@ -65,7 +65,7 @@ The campaign saves by itself in your browser. The shop screen also has a save co
 | Climb, descend | <kbd>Space</kbd>, <kbd>Shift</kbd> | Right stick, up and down |
 | Look around | Mouse | Drag the view |
 | Boost (uses battery) | <kbd>E</kbd> | Boost button |
-| Barrel roll (uses battery) | <kbd>Q</kbd> or right click | Roll button |
+| Barrel roll (uses a little battery, works even when it is empty) | <kbd>Q</kbd> or right click | Roll button |
 | Fire a net or rocket (once you have them) | <kbd>F</kbd> or left click | Net button |
 | Map, pause | <kbd>M</kbd>, <kbd>P</kbd> | Tap the small map, pause button at the top |
 
