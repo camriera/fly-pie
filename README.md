@@ -45,6 +45,8 @@ The campaign saves by itself in your browser. The shop screen also has a save co
 
 On a phone, the ring around Boost is your battery and the ring around the pizza is its heat. Tap the order ticket to read all of it.
 
+To steer more easily at speed, pause and switch Boost from "hold" to "press on, press off". It then stays on until you press it again or the battery runs out.
+
 If it runs slowly, pause and lower the graphics setting. The pause menu shows your frame rate.
 
 ## Screenshots
