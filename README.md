@@ -34,6 +34,8 @@ Hot, undamaged pizzas pay more, and good deliveries in a row build a streak. Sta
 
 From the second night a rival, Karasu Pizza, moves into Shiokaze Bay, and from the third it wants the whole city. Each of the four districts has a share bar. At 70% a district is yours and its orders pay 25% more. At 30% it is Karasu's and they pay 15% less. Losing ground only costs money, never upgrades.
 
+The more of the city you hold, the angrier Karasu gets, from relaxed to furious. It strikes sooner, dodges more nets, bluffs (yellow eyes are a bluff, red eyes are real), sends a second drone to guard its raids, and may strike twice in a row. It also remembers how you beat it: rely on nets and it dodges more of them, rely on rolls and it bluffs more. It calms down when you lose ground. The shop tells you its mood before each night.
+
 - **Push a district.** Before each night, pick one on the turf map. You get more orders there, and good deliveries count double.
 - **Watch for Karasu.** The map shows where it is working tonight. Carry an order there and its drone comes after you. When its eyes turn red, barrel roll to dodge, then ram it while it is dazed.
 - **Stop the raids.** During the night it attacks another district, marked by a violet beam. Break off and stop it, or finish your delivery and lose some ground.
