@@ -30,6 +30,7 @@ const JOBS = {
   rush: { from: 2, name: 'Rush order', tag: 'Rush', tip: 'On time pays 70% extra. Late pays 40% less', pay: 1.7, late: .6 },
   stack: { from: 3, name: 'Party stack', tag: 'Party', tip: 'Five boxes. You are heavy, so brake early', pay: 1.5, weight: .72, frail: 1.7, boxes: 4 },
   double: { from: 4, name: 'Double drop', tag: 'Double', tip: 'Two customers. Fly to either one first', pay: 1, boxes: 1 },
+  package: { from: Infinity, name: 'Family package', tag: 'Box', tip: 'Radar sees it above 34 m. Stay low', pay: 1 }, // only ever comes from the story
   boat: { from: 5, name: 'Party boat', tag: 'Boat', tip: 'It keeps moving. Hover low over the deck', pay: 1.4 }
 };
 class OrderBook {
@@ -44,6 +45,9 @@ class OrderBook {
   job(done, night) {
     const last = done.at(-1)?.job; if (!done.length || this.rnd() > (last ? .35 : .65)) return null; const open = Object.keys(JOBS).filter(k => JOBS[k].from <= night && (k !== 'boat' || this.C.boat)); if (!open.length) return null;
     if (!this.bag.length) { this.bag = open.map(k => [JOBS[k].from === night && !this.shown ? -1 : this.rnd(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]); this.shown = true; } if (this.bag[0] === last) { if (this.bag.length < 2) { this.bag = []; return null; } this.bag.push(this.bag.shift()); } return this.bag.shift();
+  }
+  parcel(avoid) { // a quiet, low spot for the family's package
+    const f = (a, k) => { const b = a.filter(k); return b.length ? b : a; }; let l = f(this.all, o => o.d.y < 20 && o.L > 230 && o.L < 470); l = f(l, o => o.D !== avoid); const o = this.one(this.stale(l, k => k.i, this.spots, 3)); this.mark(o.i); o.d.who = 'Mr. Tatsumi'; o.d.note = 'You did not look inside. Good.'; return { i: o.i, d: o.d, L: o.L, job: 'package' };
   }
   open() { this.bag = []; this.shown = false; } // a new shift
   greet(d) { const who = this.one(this.stale(this.names, k => k, this.faces, 6)), notes = FOLK[who].filter(t => t[0] !== '^' || d.kind === 'roof'); d.who = who; d.note = notes[this.faces.filter(k => k === who).length % notes.length].replace('^', ''); this.faces.push(who); this.faces = this.faces.slice(-60); }
