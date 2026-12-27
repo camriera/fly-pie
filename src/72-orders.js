@@ -33,9 +33,9 @@ class OrderBook {
   }
   one(a) { return a[Math.floor(this.rnd() * a.length)]; }
   stale(list, key, log, min) { const age = k => log.lastIndexOf(k), s = [...list].sort((a, b) => age(key(a)) - age(key(b))), never = s.filter(o => age(key(o)) < 0); return never.length >= min ? never : s.slice(0, Math.max(min, Math.ceil(s.length * .3))); } // what you have gone longest without seeing
-  next(done, turf) { // long and short trips alternate, districts change, and in the campaign one order in three goes to the Bay
+  next(done, push) { // long and short trips alternate, districts change, and in the campaign at least one order in three goes to the district you push
     const n = done.length, last = done.slice(-3).map(c => c.d), some = (a, f) => { const b = a.filter(f); return b.length ? b : a; }; const lately = new Set(this.spots.slice(-Math.floor(this.all.length * .45))); let c = this.all.filter(o => !lately.has(o.i));
-    if (turf != null && n && !done.slice(-2).some(o => this.C.districtAt(o.d.x, o.d.z) === 'bay')) c = some(c, o => o.D === 'bay');
+    if (push && n && !done.slice(-2).some(o => this.C.districtAt(o.d.x, o.d.z) === push)) c = some(c, o => o.D === push);
     else { c = some(c, o => n ? (n % 2 ? o.L > 280 : o.L < 420) : o.L < 270 && o.d.kind === 'roof'); if (n) c = some(c, o => o.D !== this.C.districtAt(last.at(-1).x, last.at(-1).z)); const D = this.one(c).D; c = c.filter(o => o.D === D); }
     c = some(c, o => last.every(d => Math.hypot(o.d.x - d.x, o.d.z - d.z) > 120)); const o = this.one(this.stale(c, k => k.i, this.spots, 3)), who = this.one(this.stale(this.names, k => k, this.faces, 6));
     const notes = FOLK[who].filter(t => t[0] !== '^' || o.d.kind === 'roof'); o.d.who = who; o.d.note = notes[this.faces.filter(k => k === who).length % notes.length].replace('^', '');

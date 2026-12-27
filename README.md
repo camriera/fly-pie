@@ -21,9 +21,14 @@ Hot, undamaged pizzas pay more, and good deliveries in a row build a streak. Sta
 
 **Quick shift** is a single five-minute run for the best score.
 
-**Campaign** is a string of nights. Customers rate each delivery from one to five slices for how hot, how whole and how punctual it was. Good ratings mean bigger tips and better-paid orders. Between nights you spend the money on six upgrades, and each one changes the drone's looks as well as its handling.
+**Campaign** is a string of nights. Customers rate each delivery from one to five slices for how hot, how whole and how punctual it was. Good ratings mean bigger tips and better-paid orders. Between nights you spend the money on seven upgrades, and each one changes the drone's looks as well as its handling.
 
-From the second night a rival, Karasu Pizza, competes for Shiokaze Bay from a barge in the harbour. Its drone sells there all night and comes after you when you carry a Bay order. When its eyes turn red, barrel roll to dodge, then ram it while it is dazed. Deliveries and knockdowns grow your share of the Bay, and at 70% Bay orders pay 25% more. Losing ground only costs money, never upgrades.
+From the second night a rival, Karasu Pizza, moves into Shiokaze Bay, and from the third it wants the whole city. Each of the four districts has a share bar. At 70% a district is yours and its orders pay 25% more. At 30% it is Karasu's and they pay 15% less. Losing ground only costs money, never upgrades.
+
+- **Push a district.** Before each night, pick one on the turf map. You get more orders there, and good deliveries count double.
+- **Watch for Karasu.** The map shows where it is working tonight. Carry an order there and its drone comes after you. When its eyes turn red, barrel roll to dodge, then ram it while it is dazed.
+- **Stop the raids.** During the night it attacks another district, marked by a violet beam. Break off and stop it, or finish your delivery and lose some ground.
+- **Buy the net launcher.** Get close, face Karasu and fire. Long shots are easier for it to dodge. A net is safer than a ram, but pays half.
 
 The campaign saves by itself in your browser. The shop screen also has a save code, which moves your progress to another device or brings it back if your browser data is cleared. If you open the downloaded file directly, keep a save code: browsers can forget what a local file has saved.
 
@@ -35,6 +40,7 @@ The campaign saves by itself in your browser. The shop screen also has a save co
 | Look around | Mouse | Drag the view |
 | Boost (uses battery) | <kbd>E</kbd> | Boost button |
 | Barrel roll (uses battery) | <kbd>Q</kbd> or right click | Roll button |
+| Fire a net (once you own the launcher) | <kbd>F</kbd> or left click | Net button |
 | Map, pause | <kbd>M</kbd>, <kbd>P</kbd> | Tap the small map, pause button at the top |
 
 On a phone, the ring around Boost is your battery and the ring around the pizza is its heat. Tap the order ticket to read all of it.
@@ -49,6 +55,7 @@ If it runs slowly, pause and lower the graphics setting. The pause menu shows yo
 | ![Hovering in the green landing ring on a rooftop](docs/landing.jpg) | ![A crowd waiting at the scramble crossing](docs/people.jpg) |
 | ![The shop between nights, with the upgrade cards and the drone](docs/shop.jpg) | ![The end of a night, with customer reviews](docs/night.jpg) |
 | ![The rival drone about to charge](docs/rival.jpg) | ![The Karasu Pizza barge at dusk](docs/barge.jpg) |
+| ![Choosing a district to push on the turf map](docs/turf.jpg) | ![A violet beam marks a raid on Kasumi Core](docs/raid.jpg) |
 | ![The city map with its legend](docs/map.jpg) | <img src="docs/phone.jpg" width="260" alt="The game on a phone, with two on-screen sticks"> |
 
 ## Build
@@ -72,5 +79,5 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `40`–`70` | Buildings, trees, sky, water, traffic and people |
 | `67` | Karasu Pizza's barge and drone |
 | `75` | Campaign rules, ratings, upgrades, turf and saves |
-| `78` | How the rival drone flies, chases and attacks |
+| `78` | How the rival drone flies, chases, attacks and raids |
 | `80`–`95` | Flight, sound, maps, the shop screen and the main loop |

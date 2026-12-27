@@ -11,10 +11,10 @@ const T = { PLAIN: 0, PUNCH: 1, RIBBON: 2, CURTAIN: 3, BALCONY: 4, HOUSE: 5, SHE
 const hex = h => { const f = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return [f(h >> 16 & 255), f(h >> 8 & 255), f(h & 255)]; };
 
 const DISTRICTS = {
-  neon:  { name: 'Hoshimachi', jp: '星町', color: '#e8476a' },
-  hills: { name: 'Nezu Hills', jp: '根津坂', color: '#8a9a5b' },
-  bay:   { name: 'Shiokaze Bay', jp: '潮風湾', color: '#4f9db5' },
-  core:  { name: 'Kasumi Core', jp: '霞センター', color: '#8d8bb8' }
+  neon:  { name: 'Hoshimachi', short: 'Hoshi', jp: '星町', color: '#e8476a' },
+  hills: { name: 'Nezu Hills', short: 'Hills', jp: '根津坂', color: '#8a9a5b' },
+  bay:   { name: 'Shiokaze Bay', short: 'Bay', jp: '潮風湾', color: '#4f9db5' },
+  core:  { name: 'Kasumi Core', short: 'Core', jp: '霞センター', color: '#8d8bb8' }
 };
 
 function buildCity() {
