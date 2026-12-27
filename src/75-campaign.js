@@ -43,9 +43,19 @@ const turfGain = s => [0, -2, 0, 1, 2, 3][s], turfLoss = t => t <= TURF.lost ? 1
 const turfSide = t => t >= TURF.hold ? 1 : t <= TURF.lost ? -1 : 0, turfPay = t => t == null ? 0 : [-TURF.cut, 0, TURF.bonus][turfSide(t) + 1];
 const cleanTurf = o => Object.fromEntries(FRONTS.map(k => { const v = Number.isFinite(o) ? (k === 'bay' ? o : null) /* older saves only had the Bay */ : o?.[k]; return [k, Number.isFinite(v) ? clamp(Math.round(v), 0, 100) : TURF.start[k]]; }));
 // What Karasu does tonight. It depends only on the save, so reloading the page doesn't change it
+// Karasu's mood, 0 to 4: the more of the city you hold the harder it fights, and it eases off when you lose ground. One new trick a night at most
+const MOODS = [
+  { name: 'relaxed', now: '', wind: .95, daze: 3, tries: 2, /* slip: dodges a net. again: strikes twice. raid: extra share a raid takes */ slip: 0, bluff: 0, again: 0, raid: 0 },
+  { name: 'watchful', now: 'It strikes sooner and dodges some nets.', wind: .8, daze: 3, tries: 2, slip: .15, bluff: 0, again: 0, raid: 0 },
+  { name: 'annoyed', now: 'Yellow eyes are a bluff. Red eyes are real.', wind: .68, daze: 2.8, tries: 2, slip: .3, bluff: .3, again: 0, raid: 2 },
+  { name: 'angry', now: 'Its raids have a guard, and it may strike twice.', wind: .56, daze: 2.6, tries: 3, slip: .42, bluff: .38, again: .35, raid: 4 },
+  { name: 'furious', now: 'Expect a guard, bluffs and double strikes.', wind: .47, daze: 2.4, tries: 3, slip: .52, bluff: .45, again: .6, raid: 6 }
+];
+const karasuMood = (night, turf) => { const a = FRONTS.reduce((s, k) => s + turf[k], 0) / FRONTS.length; return clamp(a >= 80 ? 4 : a >= 70 ? 3 : a >= 60 ? 2 : a >= 50 ? 1 : 0, 0, Math.max(0, night - 3)); };
+const habitLean = h => (h.net - h.ram) / (h.net + h.ram + 2); // 1 if you always net it, -1 if you always ram it
 function karasuPlan(night, turf) {
-  if (night < TURF.open) return { where: 'bay', raids: 0 }; const r = makeRng(night * 7919 + 13), w = FRONTS.map(k => 15 + turf[k]); r(); let x = r() * w.reduce((a, b) => a + b), i = 0; while (i < 3 && (x -= w[i]) > 0) i++; // it likes the places you are doing well
-  return { where: FRONTS[i], raids: Math.min(3, (night < 5 ? 1 : 2) + (FRONTS.every(k => turf[k] >= TURF.hold) ? 1 : 0)) };
+  if (night < TURF.open) return { where: 'bay', raids: 0, mood: 0 }; const r = makeRng(night * 7919 + 13), w = FRONTS.map(k => 15 + turf[k]); r(); let x = r() * w.reduce((a, b) => a + b), i = 0; while (i < 3 && (x -= w[i]) > 0) i++; // it likes the places you are doing well
+  return { where: FRONTS[i], raids: Math.min(3, (night < 5 ? 1 : 2) + (FRONTS.every(k => turf[k] >= TURF.hold) ? 1 : 0)), mood: karasuMood(night, turf) };
 }
 const HELPS = { cold: 'hot', squashed: 'frame', late: 'motors' };
 const review = (who, r, pick = Math.random()) => { if (r.s === 5) return RAVE[who] || 'Hot, whole and on time.'; const [k, n] = r.off[0], l = GRIPE[k][n > 1 ? 1 : 0]; return l[Math.floor(pick * l.length) % l.length]; };
@@ -56,12 +66,12 @@ const SAVE_V = 1, SAVE_KEY = 'flypie.campaign';
 const sum32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 class Campaign {
   constructor(box) { this.box = box; this.s = null; this.note = ''; this.ok = true; try { box.setItem(SAVE_KEY + '.test', '1'); box.removeItem(SAVE_KEY + '.test'); } catch { this.ok = false; } this.load(); }
-  static fresh() { return { v: SAVE_V, night: 1, money: 0, xp: 0, up: {}, r: [], n: 0, best: 0, turf: { ...TURF.start }, push: 'bay' }; }
+  static fresh() { return { v: SAVE_V, night: 1, money: 0, xp: 0, up: {}, r: [], n: 0, best: 0, turf: { ...TURF.start }, push: 'bay', habit: { net: 0, ram: 0 } }; }
   // Never trust a save: it may be old, hand-edited or cut short. Returns a clean copy, or throws
   static clean(o) {
     if (!o || typeof o !== 'object' || !Number.isInteger(o.v)) throw new Error('That is not a Fly Pie save.'); if (o.v > SAVE_V) throw new Error('That save is from a newer version of the game. Reload the page and try again.');
     const int = (x, a, b) => Number.isFinite(x) ? clamp(Math.round(x), a, b) : a, marks = a => (Array.isArray(a) ? a : []).filter(x => Number.isInteger(x) && x > 0 && x < 6), s = Campaign.fresh();
-    s.night = int(o.night, 1, 1e6); s.money = int(o.money, 0, 1e10); s.xp = int(o.xp, 0, 1e8); s.best = int(o.best, 0, 1e9); s.turf = cleanTurf(o.turf); s.push = FRONTS.includes(o.push) ? o.push : 'bay'; s.r = marks(o.r).slice(-30); s.n = int(o.n, s.r.length, 1e8); for (const u of UPGRADES) { const l = int(o.up?.[u.id], 0, u.cost.length); if (l) s.up[u.id] = l; } if (o.open) s.open = { y: int(o.open.y, 0, 1e9), r: marks(o.open.r), ...(o.open.turf != null ? { turf: cleanTurf(o.open.turf) } : {}) }; return s;
+    s.night = int(o.night, 1, 1e6); s.money = int(o.money, 0, 1e10); s.xp = int(o.xp, 0, 1e8); s.best = int(o.best, 0, 1e9); s.turf = cleanTurf(o.turf); s.push = FRONTS.includes(o.push) ? o.push : 'bay'; for (const k of ['net', 'ram']) { const v = o.habit?.[k]; s.habit[k] = Number.isFinite(v) ? clamp(v, 0, 20) : 0; } s.r = marks(o.r).slice(-30); s.n = int(o.n, s.r.length, 1e8); for (const u of UPGRADES) { const l = int(o.up?.[u.id], 0, u.cost.length); if (l) s.up[u.id] = l; } if (o.open) s.open = { y: int(o.open.y, 0, 1e9), r: marks(o.open.r), ...(o.open.turf != null ? { turf: cleanTurf(o.open.turf) } : {}) }; return s;
   }
   load() {
     this.s = null; let raw = null; try { raw = this.box.getItem(SAVE_KEY); } catch { this.ok = false; } if (!raw) return;
@@ -78,10 +88,11 @@ class Campaign {
   get fronts() { return this.s.night >= TURF.open ? FRONTS : this.contested ? ['bay'] : []; }
   get plan() { return karasuPlan(this.s.night, this.s.turf); }
   get kit() { return UPGRADES.filter(u => u.id !== 'net' || this.contested); } // nothing to net before Karasu shows up
+  study(net) { const h = this.s.habit, k = net ? 'net' : 'ram'; h[k] = Math.min(20, h[k] + 1); } // Karasu remembers how you beat it
   aimAt(k) { if (!this.fronts.includes(k)) return false; this.s.push = k; this.save(); return true; }
   check(money, marks, turf = this.s.turf) { this.s.open = { y: money, r: marks, turf: { ...turf } }; this.save(); } // after every delivery, so a crash costs nothing
   close() { // bank the night. Returns what changed, or null if nothing happened
-    const o = this.s.open, s = this.s; delete s.open; if (!o || !(o.y || o.r.length)) { this.save(); return null; } const from = this.level, gain = o.r.reduce((a, b) => a + b * 10, 0), was = this.rating; const turf0 = s.turf; s.turf = o.turf ?? s.turf; s.money += o.y; s.xp += gain; s.r = [...s.r, ...o.r].slice(-30); s.n += o.r.length; const record = o.y > s.best; s.best = Math.max(s.best, o.y); const night = s.night++; this.save(); return { night, gain, from, to: this.level, was, record, turf0, turf: s.turf };
+    const o = this.s.open, s = this.s; delete s.open; if (!o || !(o.y || o.r.length)) { this.save(); return null; } const from = this.level, gain = o.r.reduce((a, b) => a + b * 10, 0), was = this.rating; const turf0 = s.turf; s.turf = o.turf ?? s.turf; s.money += o.y; s.xp += gain; s.r = [...s.r, ...o.r].slice(-30); s.n += o.r.length; const record = o.y > s.best; s.best = Math.max(s.best, o.y); for (const k in s.habit) s.habit[k] = Math.round(s.habit[k] * 70) / 100; const night = s.night++; this.save(); return { night, gain, from, to: this.level, was, record, turf0, turf: s.turf };
   }
   get next() { const L = this.level, i = UP_LEVEL.find(x => x > L); return i ? `Level ${i} opens the ${i === UP_LEVEL[1] ? 'second' : 'third'} step of every upgrade` : ''; }
   aim() { // the cheapest upgrade that is open but not yet affordable, or the best one that is
