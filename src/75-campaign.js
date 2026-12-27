@@ -66,12 +66,12 @@ const SAVE_V = 1, SAVE_KEY = 'flypie.campaign';
 const sum32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 class Campaign {
   constructor(box) { this.box = box; this.s = null; this.note = ''; this.ok = true; try { box.setItem(SAVE_KEY + '.test', '1'); box.removeItem(SAVE_KEY + '.test'); } catch { this.ok = false; } this.load(); }
-  static fresh() { return { v: SAVE_V, night: 1, money: 0, xp: 0, up: {}, r: [], n: 0, best: 0, turf: { ...TURF.start }, push: 'bay', habit: { net: 0, ram: 0 } }; }
+  static fresh() { return { v: SAVE_V, night: 1, money: 0, xp: 0, up: {}, r: [], n: 0, best: 0, turf: { ...TURF.start }, push: 'bay', habit: { net: 0, ram: 0 }, fam: famFresh() }; }
   // Never trust a save: it may be old, hand-edited or cut short. Returns a clean copy, or throws
   static clean(o) {
     if (!o || typeof o !== 'object' || !Number.isInteger(o.v)) throw new Error('That is not a Fly Pie save.'); if (o.v > SAVE_V) throw new Error('That save is from a newer version of the game. Reload the page and try again.');
     const int = (x, a, b) => Number.isFinite(x) ? clamp(Math.round(x), a, b) : a, marks = a => (Array.isArray(a) ? a : []).filter(x => Number.isInteger(x) && x > 0 && x < 6), s = Campaign.fresh();
-    s.night = int(o.night, 1, 1e6); s.money = int(o.money, 0, 1e10); s.xp = int(o.xp, 0, 1e8); s.best = int(o.best, 0, 1e9); s.turf = cleanTurf(o.turf); s.push = FRONTS.includes(o.push) ? o.push : 'bay'; for (const k of ['net', 'ram']) { const v = o.habit?.[k]; s.habit[k] = Number.isFinite(v) ? clamp(v, 0, 20) : 0; } s.r = marks(o.r).slice(-30); s.n = int(o.n, s.r.length, 1e8); for (const u of UPGRADES) { const l = int(o.up?.[u.id], 0, u.cost.length); if (l) s.up[u.id] = l; } if (o.open) s.open = { y: int(o.open.y, 0, 1e9), r: marks(o.open.r), ...(o.open.turf != null ? { turf: cleanTurf(o.open.turf) } : {}) }; return s;
+    s.night = int(o.night, 1, 1e6); s.money = int(o.money, 0, 1e10); s.xp = int(o.xp, 0, 1e8); s.best = int(o.best, 0, 1e9); s.turf = cleanTurf(o.turf); s.push = FRONTS.includes(o.push) ? o.push : 'bay'; for (const k of ['net', 'ram']) { const v = o.habit?.[k]; s.habit[k] = Number.isFinite(v) ? clamp(v, 0, 20) : 0; } s.fam = famClean(o.fam); s.r = marks(o.r).slice(-30); s.n = int(o.n, s.r.length, 1e8); for (const u of UPGRADES) { const l = int(o.up?.[u.id], 0, u.cost.length); if (l) s.up[u.id] = l; } if (o.open) s.open = { y: int(o.open.y, 0, 1e9), r: marks(o.open.r), ...(o.open.turf != null ? { turf: cleanTurf(o.open.turf) } : {}) }; return s;
   }
   load() {
     this.s = null; let raw = null; try { raw = this.box.getItem(SAVE_KEY); } catch { this.ok = false; } if (!raw) return;
