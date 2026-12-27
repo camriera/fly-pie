@@ -1,13 +1,13 @@
 // Campaign rules: upgrades, customer ratings, and the save. No drawing in here, so it can be tested on its own.
 const pct = v => (v > 0 ? '+' : '−') + Math.round(Math.abs(v) * 100) + '%';
 const UPGRADES = [
-  { id: 'hot', name: 'Hot box', does: 'Hot enough for five slices', cost: [7000, 32000, 76000], show: t => Math.round(t.pizza.coolTime / 2) + ' s' },
-  { id: 'motors', name: 'Motors', does: 'Top speed', cost: [8000, 36000, 84000], show: t => Math.round(t.flight.speed * 3.6) + ' km/h' },
-  { id: 'battery', name: 'Battery', does: 'Boost on a full charge', cost: [6000, 27000, 64000], show: t => Math.round(1 / t.battery.drain) + ' s' },
-  { id: 'gyros', name: 'Gyros', does: 'Steering and braking', cost: [6000, 28000, 68000], show: t => Math.round(t.flight.accel / CFG.flight.accel * 100) + '%' },
-  { id: 'frame', name: 'Bumpers', does: 'Crash damage to the pizza', cost: [5000, 23000, 56000], show: t => Math.round(t.pizza.hitDamage / CFG.pizza.hitDamage * 100) + '%' },
-  { id: 'winch', name: 'Fast winch', does: 'Time to lower a box', cost: [5000, 22000, 52000], show: t => t.drop.hold.toFixed(1) + ' s' },
-  { id: 'net', name: 'Net launcher', does: 'Nets loaded with every pizza', cost: [6000, 26000, 60000], show: t => t.net.n ? t.net.n + (t.net.n === 1 ? ' net, ' : ' nets, ') + t.net.range + ' m' : 'None' }
+  { id: 'hot', name: 'Hot box', does: 'Hot enough for five slices', cost: [10000, 48000, 120000], show: t => Math.round(t.pizza.coolTime / 2) + ' s' },
+  { id: 'motors', name: 'Motors', does: 'Top speed', cost: [12000, 54000, 132000], show: t => Math.round(t.flight.speed * 3.6) + ' km/h' },
+  { id: 'battery', name: 'Battery', does: 'Boost on a full charge', cost: [8000, 40000, 100000], show: t => Math.round(1 / t.battery.drain) + ' s' },
+  { id: 'gyros', name: 'Gyros', does: 'Steering and braking', cost: [8000, 42000, 106000], show: t => Math.round(t.flight.accel / CFG.flight.accel * 100) + '%' },
+  { id: 'frame', name: 'Bumpers', does: 'Crash damage to the pizza', cost: [5000, 34000, 88000], show: t => Math.round(t.pizza.hitDamage / CFG.pizza.hitDamage * 100) + '%' },
+  { id: 'winch', name: 'Fast winch', does: 'Time to lower a box', cost: [6000, 33000, 82000], show: t => t.drop.hold.toFixed(1) + ' s' },
+  { id: 'net', name: 'Net launcher', does: 'Nets loaded with every pizza', cost: [8000, 39000, 95000], show: t => t.net.n ? t.net.n + (t.net.n === 1 ? ' net, ' : ' nets, ') + t.net.range + ' m' : 'None' }
 ];
 const UP_LEVEL = [1, 3, 7]; // courier level needed for each step of an upgrade
 function tuned(up = {}) { // the flight settings with upgrades applied
@@ -16,6 +16,12 @@ function tuned(up = {}) { // the flight settings with upgrades applied
 }
 const dueIn = L => Math.round(12 + L / 16); // seconds a customer expects to wait once the pizza has left the shop
 const TIP = [0, -.5, -.2, 0, .1, .25];
+// What an order pays in the campaign. Bonuses add up instead of multiplying each other, so a good night can at most double the menu price
+const STREAK = { each: .05, max: .25 };
+function orderPay(c, { streak = 0, turf = 0, fame = 0, s = 3 } = {}) {
+  const P = CFG.pay, J = JOBS[c.job] || {}, menu = (P.base + P.perMetre * c.L + P.heat * c.heat * c.heat + P.care * c.care) * (J.late && c.took > c.due ? J.late : J.pay || 1);
+  return Math.round(menu * Math.max(.2, 1 + Math.min(STREAK.max, STREAK.each * Math.max(0, streak - 1)) + turf + fame + TIP[s]) / 10) * 10;
+}
 // Everyone starts at five slices and takes some off for what went wrong, worst thing first
 function rate(c) {
   const off = [['cold', c.heat >= .5 ? 0 : c.heat >= .3 ? 1 : c.heat >= .1 ? 2 : 3], ['squashed', c.care >= .8 ? 0 : c.care >= .5 ? 1 : c.care >= .25 ? 2 : 3], ['late', c.took <= c.due ? 0 : c.took <= c.due * 1.6 ? 1 : 2]].filter(o => o[1]).sort((a, b) => b[1] - a[1]);

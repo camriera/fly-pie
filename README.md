@@ -30,7 +30,7 @@ Hot, undamaged pizzas pay more, and good deliveries in a row build a streak. Sta
 
 **Share** on the results screen makes a picture from your last delivery. Phones open their own share sheet. Computers get buttons to copy, save or post it. Nothing is uploaded unless you post it.
 
-**Campaign** is a string of nights. Special orders arrive one kind at a time, from the second night. Customers rate each delivery from one to five slices for how hot, how whole and how punctual it was. Good ratings mean bigger tips and better-paid orders. Between nights you spend the money on seven upgrades, and each one changes the drone's looks as well as its handling.
+**Campaign** is a string of nights. Special orders arrive one kind at a time, from the second night. Customers rate each delivery from one to five slices for how hot, how whole and how punctual it was. Good ratings mean bigger tips and better-paid orders, and up to six good deliveries in a row raise the pay further. These bonuses add up, and a perfect night pays almost double the menu price. Between nights you spend the money on seven upgrades, and each one changes the drone's looks as well as its handling.
 
 From the second night a rival, Karasu Pizza, moves into Shiokaze Bay, and from the third it wants the whole city. Each of the four districts has a share bar. At 70% a district is yours and its orders pay 25% more. At 30% it is Karasu's and they pay 15% less. Losing ground only costs money, never upgrades.
 
