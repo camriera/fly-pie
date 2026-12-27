@@ -61,6 +61,7 @@ You need Node and Python 3.
     python3 build.py --dev    # writes build/dev.html, which exposes window.FP for debugging
     npx serve .               # plays it locally with reliable saves
     node test/campaign.js     # checks the campaign rules and saves
+    node test/orders.js       # checks which spots and customers come up
 
 The code in `src/` is joined in filename order and bundled with [three.js](https://threejs.org).
 
