@@ -116,8 +116,7 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `71` | The party boat |
 | `72` | Who orders what, from where, and the special orders |
 | `74` | Who the rival crews are, and which one works tonight |
-| `93` | The short take-off scene that introduces each crew |
 | `75` | Campaign rules, ratings, upgrades, turf and saves |
 | `76`, `79` | The family's story and its gunship |
 | `78` | How the rival drone flies, chases, attacks and raids |
-| `80`–`95` | Flight, sound, maps, the shop screen, sharing and the main loop |
+| `80`–`95` | Flight, sound, maps, the shop screen, crew intros, sharing and the main loop |
