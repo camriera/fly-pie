@@ -22,6 +22,8 @@ function droneKit(scene, drone) {
     // winch: a drum under the belly, a second drum, then guide lamps
     for (let i = 0; i < Math.min(2, L('winch')); i++) { const z = i ? .3 : -.24; M.use(0, 3).cyl([-.2, -.19, z], [.2, -.19, z], .06, .06, gold, 14).cyl([-.23, -.19, z], [-.2, -.19, z], .1, .1, carbon, 16).cyl([.2, -.19, z], [.23, -.19, z], .1, .1, carbon, 16); }
     if (L('winch') > 2) for (const [x, z] of [[-.36, -.5], [.36, -.5], [-.36, .54], [.36, .54]]) { M.use(0, 3).lathe(x, z, [[.001, -.18], [.05, -.17], [.06, -.12], [.04, -.09]], carbon, 12); M.use(4, 5).lathe(x, z, [[.001, -.186], [.036, -.182], [.036, -.176]], [.4, 1, .6], 12); }
+    // net launcher: a barrel under the nose for each net it carries
+    for (let i = 0; i < L('net'); i++) { const x = [[0], [-.12, .12], [-.2, 0, .2]][L('net') - 1][i]; M.use(0, 3).cyl([x, -.13, -.42], [x, -.1, -.84], .07, .085, carbon, 16).cyl([x, -.1, -.8], [x, -.099, -.86], .095, .098, gold, 16).cyl([x, -.02, -.5], [x, -.1, -.5], .025, .025, metal, 8); M.use(.6, 3).cyl([x, -.099, -.861], [x, -.099, -.866], .07, .07, cream, 14); }
     // hot box: foil corners, a heated tray, then glowing coils along the lid
     if (L('hot') > 0) for (const i of [-1, 1]) for (const j of [-1, 1]) K.use(0, 3).box(i * .405, -.004, j * .438, .08, .165, .014, foil).box(i * .438, -.004, j * .405, .014, .165, .08, foil);
     if (L('hot') > 1) { K.use(0, 3).box(0, -.055, 0, .95, .05, .95, carbon); for (const s of [-1, 1]) K.use(2.4, 5).box(0, -.038, s * .476, .8, .016, .006, [1, .36, .08]).box(s * .476, -.038, 0, .006, .016, .8, [1, .36, .08]); }
