@@ -26,7 +26,9 @@ Hot, undamaged pizzas pay more, and good deliveries in a row build a streak. Sta
 - **Rush:** a tight deadline. On time pays 70% extra, late pays 40% less.
 - **Party stack:** five boxes. The drone is slow to speed up and to stop.
 - **Double drop:** two customers, and you choose who is first.
-- **Party boat:** it never stops moving, so match its speed while you lower the box.
+- **Party boat:** it never stops moving. Catch it, and low over the deck it carries you along.
+
+**Share** on the results screen makes a picture from your last delivery. Phones open their own share sheet. Computers get buttons to copy, save or post it. Nothing is uploaded unless you post it.
 
 **Campaign** is a string of nights. Special orders arrive one kind at a time, from the second night. Customers rate each delivery from one to five slices for how hot, how whole and how punctual it was. Good ratings mean bigger tips and better-paid orders. Between nights you spend the money on seven upgrades, and each one changes the drone's looks as well as its handling.
 
@@ -65,6 +67,7 @@ If it runs slowly, pause and lower the graphics setting. The pause menu shows yo
 | ![The shop between nights, with the upgrade cards and the drone](docs/shop.jpg) | ![The end of a night, with customer reviews](docs/night.jpg) |
 | ![The rival drone about to charge](docs/rival.jpg) | ![The Karasu Pizza barge at dusk](docs/barge.jpg) |
 | ![Choosing a district to push on the turf map](docs/turf.jpg) | ![A violet beam marks a raid on Kasumi Core](docs/raid.jpg) |
+| ![Lowering a box onto the moving party boat](docs/boat.jpg) | ![The picture you get when you share a shift](docs/card.jpg) |
 | ![The city map with its legend](docs/map.jpg) | <img src="docs/phone.jpg" width="260" alt="The game on a phone, with two on-screen sticks"> |
 
 ## Build
@@ -91,4 +94,4 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `72` | Who orders what, from where, and the special orders |
 | `75` | Campaign rules, ratings, upgrades, turf and saves |
 | `78` | How the rival drone flies, chases, attacks and raids |
-| `80`–`95` | Flight, sound, maps, the shop screen and the main loop |
+| `80`–`95` | Flight, sound, maps, the shop screen, sharing and the main loop |
