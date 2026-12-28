@@ -1,6 +1,6 @@
 # Joins the sources into one self-contained HTML file.
 import subprocess,glob,re,base64,sys,os
-os.chdir(os.path.dirname(os.path.abspath(__file__))); dev='--dev' in sys.argv
+os.chdir(os.path.dirname(os.path.abspath(__file__))); dev='--dev' in sys.argv; small=not dev or '--min' in sys.argv
 os.makedirs('build',exist_ok=True)
 src=''.join(open(f).read()+'\n' for f in sorted(glob.glob('src/[0-9]*.js'))); page=open('src/page.html').read()
 names=sorted(set(re.findall(r'\bTHREE\.([A-Za-z]\w+)',src)))
@@ -16,5 +16,8 @@ for fam,pk,w in [('DelaS','dela-gothic-one',400),('BokuS','yuji-boku',400),('Dot
     css+=f"@font-face{{font-family:{fam};font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(open(out,'rb').read()).decode()}) format('woff2');unicode-range:{rng}}}\n"
 three=open('build/three.js').read().replace('</script','<\\/script')
 game='(() => {\n"use strict";\nconst DEV = '+('true' if dev else 'false')+';\n'+src+'})();'
-html=page.replace('/*FONTS*/',css).replace('/*THREE*/',lambda m:three) if False else page.replace('/*FONTS*/',css).replace('/*THREE*/',three).replace('/*GAME*/',game)
-out='build/dev.html' if dev else 'fly-pie.html'; open(out,'w').write(html); print(out,len(html)//1024,'KB',len(names),'three exports')
+if small: # the release is minified: smaller, and quicker to read for the browser. The dev build stays readable
+  def tiny(code,kind): return subprocess.run(['node_modules/.bin/esbuild','--minify','--loader='+kind,'--target=es2022,chrome111,firefox115,safari16.4','--log-level=error'],input=code,capture_output=True,text=True,check=True).stdout.strip()
+  game=tiny(game,'js'); page=re.sub(r'(<style>)(.*?)(</style>)',lambda m:m[1]+'/*FONTS*/'+tiny(m[2].replace('/*FONTS*/',''),'css')+m[3],page,count=1,flags=re.S)
+html=page.replace('/*FONTS*/',css).replace('/*THREE*/',three).replace('/*GAME*/',game)
+out=('build/dev-min.html' if small else 'build/dev.html') if dev else 'fly-pie.html'; open(out,'w').write(html); print(out,len(html)//1024,'KB',len(names),'three exports')

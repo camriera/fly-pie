@@ -101,7 +101,7 @@ You need Node and Python 3.
 
     npm install
     pip install fonttools brotli
-    python3 build.py          # writes fly-pie.html
+    python3 build.py          # writes fly-pie.html, minified
     python3 build.py --dev    # writes build/dev.html, which exposes window.FP for debugging
     npx serve .               # plays it locally with reliable saves
     node test/campaign.js     # checks the campaign rules and saves
