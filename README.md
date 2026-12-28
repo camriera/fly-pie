@@ -58,7 +58,7 @@ Each crew has its own mood, from relaxed to furious. It depends mostly on how mu
 - **Rockets** come later in the story, and fire with the same button as nets. They reach further, and shut the gunship down early.
 - Losing costs you pizza and time, never progress. An unfinished job comes back the next night.
 
-The campaign saves by itself in your browser. The shop screen also has a save code, which moves your progress to another device or brings it back if your browser data is cleared. If you open the downloaded file directly, keep a save code: browsers can forget what a local file has saved.
+The campaign saves by itself in your browser. "Save options" on the shop screen gives you a save code, which moves your progress to another device or brings it back if your browser data is cleared. If you open the downloaded file directly, keep a save code: browsers can forget what a local file has saved. You can also start the campaign over from there.
 
 | | Keyboard and mouse | Touch |
 |---|---|---|
@@ -70,6 +70,8 @@ The campaign saves by itself in your browser. The shop screen also has a save co
 | Barrel roll (uses a little battery, works even when it is empty) | <kbd>Q</kbd> or right click | Roll button |
 | Fire a net or rocket (once you have them) | <kbd>F</kbd> or left click | Net button |
 | Map, pause | <kbd>M</kbd>, <kbd>P</kbd> | Tap the small map, pause button at the top |
+
+New players get a short practice flight first: four moves, one pickup and one delivery, with no clock. You can skip it, and replay it from the title screen.
 
 On a phone, the ring around Boost is your battery and the ring around the pizza is its heat. Tap the order ticket to read all of it.
 
@@ -122,7 +124,7 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `75` | Campaign rules, ratings, upgrades, turf and saves |
 | `76`, `79` | The family's story and its gunship |
 | `78` | How the rival drone flies, chases, attacks and raids |
-| `80`–`95` | Flight, music, sound, maps, the tip jar, the shop screen, crew intros, sharing and the main loop |
+| `80`–`95` | Flight, music, sound, maps, the tip jar, the shop screen, crew intros, the practice flight, sharing and the main loop |
 
 ## Tips
 
