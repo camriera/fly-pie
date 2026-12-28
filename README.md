@@ -6,9 +6,9 @@ Fly Pie is a delivery game that runs in the browser. The city, people, signs, mu
 
 **[Play it in your browser](https://camriera.github.io/fly-pie/)**
 
-[![The drone races down a neon avenue, lowers a pizza onto a rooftop, and has the next one stolen by a tanuki drone](docs/trailer.webp)](https://camriera.github.io/fly-pie/docs/trailer.mp4)
+[![The drone races down a neon avenue and lowers a pizza onto a rooftop, the game runs on two phones, the drone gains upgrades in the shop, a tanuki drone steals a pizza, the city map turns red, and a gunship falls](docs/trailer.webp)](https://camriera.github.io/fly-pie/docs/trailer.mp4)
 
-**[Watch the trailer](https://camriera.github.io/fly-pie/docs/trailer.mp4)** (59 seconds, with sound)
+**[Watch the trailer](https://camriera.github.io/fly-pie/docs/trailer.mp4)** (84 seconds, with sound)
 
 ## Play
 
