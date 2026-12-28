@@ -32,4 +32,4 @@ const TRACKS = {
     if (tune) for (const [k, m] of SHOW_TUNE[b % 8]) { s.pluck(m, t + k * q, .13); s.saw(m, t + k * q, .26, .055, 3600); }
   } }
 };
-const MUSIC = ['shuffle', ...Object.keys(TRACKS), 'off'], MUSIC_NAMES = { shuffle: 'Shuffle', off: 'Off' };
+const MUSIC = ['shuffle', ...Object.keys(TRACKS)], MUSIC_NAMES = { shuffle: 'Shuffle' };
