@@ -2,10 +2,10 @@
 const SLICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sc" d="M2.2 6.6Q12 .6 21.8 6.6L20.4 9.4Q12 4.6 3.6 9.4Z"/><path class="sb" d="M3.9 9.6Q12 5.2 20.1 9.6L12 23Z"/><circle class="sp" cx="9" cy="10.6" r="1.9"/><circle class="sp" cx="14.7" cy="11.2" r="1.9"/><circle class="sp" cx="11.8" cy="16" r="1.7"/></svg>';
 const slices = v => `<span class="sls" role="img" aria-label="${+v.toFixed(1)} out of 5 slices"><span>${SLICE.repeat(5)}</span><span style="width:${v * 20}%">${SLICE.repeat(5)}</span></span>`;
 const turfBar = (t, k) => `<i class="tb" style="background:${holder(k).col}" role="img" aria-label="Your share: ${t}%"><b style="width:${t}%"></b><u style="left:${TURF.lost}%"></u><u style="left:${TURF.hold}%"></u></i>`;
-function buildHQ({ map, fitKit, camp, yen, show, snd, onStart, onQuit, onKit, onReload }) {
+function buildHQ({ map, fitKit, camp, yen, show, snd, onStart, onQuit, onKit, onReload, tip }) {
   // the family's scenes: a card over the shop with one or two choices
   let page = null; function story() {
-    const c = page || camp.s && famScene(camp.s), on = !!c; show('story', on); if (!on) return; const e = $('story'); e.classList.toggle('end', !!c.end); $('sth').textContent = c.title; $('stt').innerHTML = c.text.map(p => `<p>${p}</p>`).join(''); $('stp').innerHTML = c.picks.map((p, i) => `<button data-i="${i}"${p.off ? ' aria-disabled="true"' : ''}><b>${p.t}</b><small>${p.s}</small></button>`).join('');
+    const c = page || camp.s && famScene(camp.s), on = !!c; show('story', on); if (!on) return; const e = $('story'); e.classList.toggle('end', !!c.end); tip($('stip'), !!c.end); $('sth').textContent = c.title; $('stt').innerHTML = c.text.map(p => `<p>${p}</p>`).join(''); $('stp').innerHTML = c.picks.map((p, i) => `<button data-i="${i}"${p.off ? ' aria-disabled="true"' : ''}><b>${p.t}</b><small>${p.s}</small></button>`).join('');
     $('stp').onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b) return; const p = c.picks[b.dataset.i]; if (p.off) { snd.play('no'); return; } snd.play(p.page ? 'zone' : c.end ? 'level' : 'take'); if (p.page) { page = p.page; story(); return; } page = null; p.go(); camp.save(); draw(); el.hqgo.focus({ preventScroll: true }); }; setTimeout(() => $('stp').firstElementChild?.focus({ preventScroll: true }), 80);
   }
   $('stq').onclick = () => { page = null; show('story', false); onQuit(); };

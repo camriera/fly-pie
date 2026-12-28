@@ -105,6 +105,7 @@ You need Node and Python 3.
     node test/campaign.js     # checks the campaign rules and saves
     node test/orders.js       # checks which spots and customers come up
     node test/family.js       # checks the story
+    node test/tips.js         # checks when the tip jar shows
 
 The code in `src/` is joined in filename order and bundled with [three.js](https://threejs.org).
 
@@ -121,4 +122,8 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `75` | Campaign rules, ratings, upgrades, turf and saves |
 | `76`, `79` | The family's story and its gunship |
 | `78` | How the rival drone flies, chases, attacks and raids |
-| `80`–`95` | Flight, music, sound, maps, the shop screen, crew intros, sharing and the main loop |
+| `80`–`95` | Flight, music, sound, maps, the tip jar, the shop screen, crew intros, sharing and the main loop |
+
+## Tips
+
+Fly Pie is free. If your pizza arrived hot, there is a [tip jar on Ko-fi](https://ko-fi.com/cambearpig).
