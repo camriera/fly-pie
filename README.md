@@ -44,7 +44,7 @@ More crews arrive later. One of the three works each night, and each fights its 
 | Tanuki Pizza | Night 4 | Nezu Hills | Steals the pizza off your drone | Roll on red, or chase it down within 24 seconds |
 | Denki Pizza | Night 7 | Kasumi Core | Drains your battery with a beam | Roll on red, or boost away for a second |
 
-The more of the city you hold, the angrier your rivals get, from relaxed to furious. They strike sooner, dodge more nets, bluff (yellow eyes are a bluff, red eyes are real), send a second drone to guard their raids, and may strike twice in a row. They also remember how you beat them: rely on nets and they dodge more, rely on rolls and they bluff more. They calm down when you lose ground. The shop tells you who is flying, and their mood, before each night.
+Each crew has its own mood, from relaxed to furious. It depends mostly on how much of its home ground you hold, a little on the rest of the city, and on its grudge: knock a crew down and it gets angrier, let it win and it cools off. Angrier crews strike sooner, dodge more nets, bluff (yellow eyes are a bluff, red eyes are real), send a second drone to guard their raids, and may strike twice in a row. Each crew also remembers how you beat it: rely on nets and it dodges more, rely on rolls and it bluffs more. The shop shows every crew's mood and who is flying before each night.
 
 - **Push a district.** Before each night, pick one on the turf map. You get more orders there, and good deliveries count double.
 - **Watch for the rival.** The map shows who is working where tonight. Carry an order there and its drone comes after you. When its eyes turn red, barrel roll to dodge, then ram it while it is dazed.
