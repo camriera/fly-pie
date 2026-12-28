@@ -71,6 +71,8 @@ The campaign saves by itself in your browser. The shop screen also has a save co
 | Fire a net or rocket (once you have them) | <kbd>F</kbd> or left click | Net button |
 | Map, pause | <kbd>M</kbd>, <kbd>P</kbd> | Tap the small map, pause button at the top |
 
+New players get a short practice flight first: four moves, one pickup and one delivery, with no clock. You can skip it, and replay it from the title screen.
+
 On a phone, the ring around Boost is your battery and the ring around the pizza is its heat. Tap the order ticket to read all of it.
 
 To keep both thumbs free at speed, double-tap Boost (or <kbd>E</kbd>) to lock it on. Press once to let go, or it stops when the battery runs out. If you prefer a single tap, pause and turn on "Tap to boost". The pause menu can also swap the sticks, so that the left one turns and the right one moves sideways.
@@ -122,7 +124,7 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `75` | Campaign rules, ratings, upgrades, turf and saves |
 | `76`, `79` | The family's story and its gunship |
 | `78` | How the rival drone flies, chases, attacks and raids |
-| `80`–`95` | Flight, music, sound, maps, the tip jar, the shop screen, crew intros, sharing and the main loop |
+| `80`–`95` | Flight, music, sound, maps, the tip jar, the shop screen, crew intros, the practice flight, sharing and the main loop |
 
 ## Tips
 
