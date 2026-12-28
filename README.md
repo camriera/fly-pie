@@ -73,7 +73,7 @@ The campaign saves by itself in your browser. The shop screen also has a save co
 
 On a phone, the ring around Boost is your battery and the ring around the pizza is its heat. Tap the order ticket to read all of it.
 
-To steer more easily at speed, pause and switch Boost from "hold" to "press on, press off". It then stays on until you press it again or the battery runs out.
+To keep both thumbs free at speed, double-tap Boost (or <kbd>E</kbd>) to lock it on. Press once to let go, or it stops when the battery runs out. If you prefer a single tap, pause and turn on "Tap to boost". The pause menu can also swap the sticks, so that the left one turns and the right one moves sideways.
 
 There are five music tracks: Classic, Relaxed, Upbeat, Techno and Showdown. Shuffle plays them all. Pause to pick one or turn the music off.
 
