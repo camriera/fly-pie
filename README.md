@@ -75,6 +75,8 @@ On a phone, the ring around Boost is your battery and the ring around the pizza 
 
 To steer more easily at speed, pause and switch Boost from "hold" to "press on, press off". It then stays on until you press it again or the battery runs out.
 
+There are five music tracks: Classic, Relaxed, Upbeat, Techno and Showdown. Shuffle plays them all. Pause to pick one or turn the music off.
+
 If it runs slowly, pause and lower the graphics setting. The pause menu shows your frame rate.
 
 ## Screenshots
@@ -119,4 +121,4 @@ The code in `src/` is joined in filename order and bundled with [three.js](https
 | `75` | Campaign rules, ratings, upgrades, turf and saves |
 | `76`, `79` | The family's story and its gunship |
 | `78` | How the rival drone flies, chases, attacks and raids |
-| `80`–`95` | Flight, sound, maps, the shop screen, crew intros, sharing and the main loop |
+| `80`–`95` | Flight, music, sound, maps, the shop screen, crew intros, sharing and the main loop |
