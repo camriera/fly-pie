@@ -79,6 +79,8 @@ To keep both thumbs free at speed, double-tap Boost (or <kbd>E</kbd>) to lock it
 
 There are five music tracks: Classic, Relaxed, Upbeat, Techno and Showdown. Shuffle plays them all. Pause to pick one or turn the music off.
 
+The pause menu also sets how far back the camera sits: Close, Medium or Far. It is remembered separately for a phone held upright (Medium at first) and sideways (Close at first).
+
 If it runs slowly, pause and lower the graphics setting. The pause menu shows your frame rate.
 
 ## Screenshots

@@ -14,7 +14,7 @@ const CFG = {
   pay: { base: 900, perMetre: 2.4, heat: 1100, care: 500, streak: 0.15 },
   drop: { radius: 5.5, height: 8, hold: 2 },
   noFly: { fine: 300, every: 3 },
-  camera: { dist: 7.2, height: 1.9, fov: 62, boostFov: 74 }
+  camera: { fov: 62, boost: 17, views: [[7.2, 1.9, 62, 0], [8.4, 2.3, 67, .105], [9.6, 2.7, 71, .13]] }  // close, medium, far: metres back, metres up, field of view, tilt down in radians
 };
 const TAU = Math.PI * 2;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
